@@ -1,8 +1,9 @@
 import type { CodeDifficulty } from '../../core/index.ts';
 import { createSeededRng } from '../selection.ts';
+import { buildIdiomExercise, getIdiomTemplatesForLanguage } from './idioms.ts';
 import type { CodeExercise, CodeIndentStyle, CodeLanguageId } from './types.ts';
 
-export const GENERATOR_VERSION = 2;
+export const GENERATOR_VERSION = 3;
 
 export type GeneratorFamily =
   'numeric-reducer' | 'data-record' | 'lookup-counter' | 'validation-guard' | 'symbol-drill';
@@ -11,6 +12,8 @@ export interface GeneratorRequest {
   readonly language: CodeLanguageId;
   readonly difficulty: CodeDifficulty;
   readonly family?: GeneratorFamily;
+  readonly constructId?: string | null;
+  readonly preferIdioms?: boolean;
   readonly seed: number;
 }
 
@@ -483,6 +486,28 @@ export function generateCodeExercise(request: GeneratorRequest): CodeExercise {
   const rng = createSeededRng(
     Math.imul(request.seed ^ 0x9e3779b9, 0x85ebca6b) ^ (GENERATOR_VERSION * 0x27d4eb2d)
   );
+
+  // When a specific construct is requested or idioms are preferred, use language-specific families.
+  if (request.constructId) {
+    const matches = getIdiomTemplatesForLanguage(request.language, {
+      constructId: request.constructId,
+      difficulty: request.difficulty,
+    });
+    if (matches.length > 0) {
+      return buildIdiomExercise(pick(matches, rng), request.difficulty, request.seed, rng);
+    }
+  }
+
+  if (!request.family) {
+    const idiomTemplates = getIdiomTemplatesForLanguage(request.language, {
+      difficulty: request.difficulty,
+    });
+    const useIdiom = idiomTemplates.length > 0 && (request.preferIdioms || rng() < 0.5);
+    if (useIdiom) {
+      return buildIdiomExercise(pick(idiomTemplates, rng), request.difficulty, request.seed, rng);
+    }
+  }
+
   const family = request.family ?? pick(GENERATOR_FAMILIES, rng);
 
   switch (family) {

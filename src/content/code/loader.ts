@@ -3,12 +3,18 @@ import {
   SelectionMemory,
   createSeededRng,
   exactFingerprint,
-  selectDiverseCandidate,
   shuffledCopy,
   structuralFingerprint,
 } from '../selection.ts';
+import { selectAdaptiveCodeExercise } from './adaptive.ts';
+import { getExerciseConstructIds } from './constructRegistry.ts';
 import { CODE_LANGUAGE_META, getCodeLanguageMeta } from './meta.ts';
-import type { CodeExercise, CodeLanguageId, CodeLanguageSelection } from './types.ts';
+import type {
+  CodeExercise,
+  CodeFocusMode,
+  CodeLanguageId,
+  CodeLanguageSelection,
+} from './types.ts';
 
 type FamilyLoader = () => Promise<Partial<Record<CodeLanguageId, readonly CodeExercise[]>>>;
 
@@ -136,8 +142,17 @@ export function recordLazyExerciseSelection(exercise: CodeExercise): void {
     id: exercise.id,
     exactHash: exactFingerprint(exercise.code),
     structuralHash: structuralFingerprint(exercise.code),
-    family: `${exercise.language}:${exercise.category}`,
+    family: exercise.generatorFamily ?? `${exercise.language}:${exercise.category}`,
   });
+}
+
+export interface PickCodeExerciseOptions {
+  readonly symbolDrill?: boolean;
+  readonly excludeId?: string | null;
+  readonly focusMode?: CodeFocusMode;
+  readonly topicConstructId?: string | null;
+  readonly weakChars?: readonly string[];
+  readonly constructCounts?: Readonly<Record<string, number>>;
 }
 
 export async function pickCodeExerciseLazy(
@@ -145,7 +160,7 @@ export async function pickCodeExerciseLazy(
   difficulty: CodeDifficulty,
   seed: number,
   exerciseId?: string | null,
-  options?: { readonly symbolDrill?: boolean; readonly excludeId?: string | null }
+  options?: PickCodeExerciseOptions
 ): Promise<CodeExercise> {
   const pool = await loadExercisesForSelection(language, difficulty);
 
@@ -175,36 +190,69 @@ export async function pickCodeExerciseLazy(
     return created;
   }
 
-  const picked = selectDiverseCandidate(
-    pool.map((item) => ({
-      item,
-      id: item.id,
-      text: item.code,
-      family: `${item.language}:${item.category}`,
-    })),
-    codeSelectionMemory,
-    seed,
-    options?.excludeId
-  );
-
-  if (picked && !codeSelectionMemory.hasId(picked.id)) {
-    recordLazyExerciseSelection(picked.item);
-    return picked.item;
-  }
-  if (picked && seed % 3 !== 0) {
-    recordLazyExerciseSelection(picked.item);
-    return picked.item;
-  }
-
+  const focusMode: CodeFocusMode = options?.focusMode ?? 'mixed';
   const gen = await ensureGeneratorLoaded();
   const rng = createSeededRng(seed);
   const targetLang =
     language === 'mixed'
       ? (CODE_LANGUAGE_META[Math.floor(rng() * CODE_LANGUAGE_META.length)]?.id ?? 'python')
       : language;
-  const created = gen.generateCodeExercise({ language: targetLang, difficulty, seed });
-  recordLazyExerciseSelection(created);
-  return created;
+
+  // Topic focus prioritizes curated or generated exercises matching the chosen construct.
+  if (focusMode === 'topic' && options?.topicConstructId) {
+    const topicPool = pool.filter((ex) =>
+      getExerciseConstructIds(ex).includes(options.topicConstructId as string)
+    );
+    const generatedTopic = gen.generateCodeExercise({
+      language: targetLang,
+      difficulty,
+      constructId: options.topicConstructId,
+      seed,
+    });
+    const combinedTopic = [...topicPool, generatedTopic];
+    const pickedTopic = selectAdaptiveCodeExercise(combinedTopic, codeSelectionMemory, seed, {
+      focusMode: 'topic',
+      topicConstructId: options.topicConstructId,
+      weakChars: options.weakChars,
+      constructCounts: options.constructCounts,
+      excludeId: options.excludeId,
+    });
+    const chosen = pickedTopic ?? generatedTopic;
+    recordLazyExerciseSelection(chosen);
+    return chosen;
+  }
+
+  // Generate one idiom candidate alongside curated pool in adaptive/mixed/weak-keys modes
+  // so language-specific constructs and fresh structure compete fairly with curated snippets.
+  const idiomCandidate = gen.generateCodeExercise({
+    language: targetLang,
+    difficulty,
+    preferIdioms: focusMode === 'adaptive',
+    seed,
+  });
+
+  const candidates =
+    focusMode === 'adaptive' || focusMode === 'weak-keys' ? [...pool, idiomCandidate] : pool;
+
+  const picked = selectAdaptiveCodeExercise(candidates, codeSelectionMemory, seed, {
+    focusMode,
+    topicConstructId: options?.topicConstructId,
+    weakChars: options?.weakChars,
+    constructCounts: options?.constructCounts,
+    excludeId: options?.excludeId,
+  });
+
+  if (picked && picked.id !== options?.excludeId && !codeSelectionMemory.hasId(picked.id)) {
+    recordLazyExerciseSelection(picked);
+    return picked;
+  }
+  if (picked && picked.id !== options?.excludeId && seed % 3 !== 0) {
+    recordLazyExerciseSelection(picked);
+    return picked;
+  }
+
+  recordLazyExerciseSelection(idiomCandidate);
+  return idiomCandidate;
 }
 
 export async function buildMultiExercisePromptLazy(

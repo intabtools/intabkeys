@@ -35,6 +35,8 @@ export type CodeExerciseCategory =
   | 'markup'
   | 'syntax';
 
+export type CodeFocusMode = 'mixed' | 'topic' | 'weak-keys' | 'adaptive';
+
 export interface CodeExercise {
   readonly id: string;
   readonly language: CodeLanguageId;
@@ -44,6 +46,8 @@ export interface CodeExercise {
   readonly indentStyle: CodeIndentStyle;
   readonly code: string;
   readonly license: 'original';
+  readonly constructIds?: readonly string[];
+  readonly generatorFamily?: string;
 }
 
 export interface CodeLanguageDescriptor {

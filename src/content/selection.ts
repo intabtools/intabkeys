@@ -186,7 +186,9 @@ function clampTail(list: string[], max: number): string[] {
 }
 
 /**
- * Bounded recent-content tracker preventing repeats across pools and sessions.
+ * Bounded recent-content tracker preventing repeats within a session.
+ * Defaults to in-memory storage only (privacy-first: nothing is persisted unless
+ * the caller explicitly passes a storage adapter after user opt-in).
  * Stores only compact IDs and hashes (never user custom text or full snippets).
  */
 export class SelectionMemory {
@@ -200,9 +202,7 @@ export class SelectionMemory {
 
   constructor(
     storageKey = DEFAULT_RECENT_KEY,
-    storage: Pick<Storage, 'getItem' | 'setItem'> | null = typeof localStorage !== 'undefined'
-      ? localStorage
-      : null
+    storage: Pick<Storage, 'getItem' | 'setItem'> | null = null
   ) {
     this.storageKey = storageKey;
     this.storage = storage;

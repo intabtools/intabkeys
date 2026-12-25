@@ -1,8 +1,14 @@
 <script lang="ts">
   import { ChevronDown } from '@lucide/svelte';
   import type { CodeDifficulty, CodePracticeConfig, CodeTestFormat } from '../../core/index.ts';
+  import { getConstructsForLanguage } from '../../content/code/constructRegistry.ts';
   import { CODE_LANGUAGE_GROUPS, getCodeLanguagesMeta } from '../../content/code/meta.ts';
-  import type { CodeExercise, CodeLanguageSelection } from '../../content/code/types.ts';
+  import type {
+    CodeExercise,
+    CodeFocusMode,
+    CodeLanguageId,
+    CodeLanguageSelection,
+  } from '../../content/code/types.ts';
   import DuotoneIcon from '../../shared/components/DuotoneIcon.svelte';
   import SegmentedControl from '../../shared/components/SegmentedControl.svelte';
   import {
@@ -24,8 +30,12 @@
     selectedExerciseId: string | null;
     isCustomMode: boolean;
     symbolDrill: boolean;
+    focusMode: CodeFocusMode;
+    topicConstructId: string | null;
     onUpdate: (patch: Partial<CodePracticeConfig>) => void;
     onSelectExercise: (exerciseId: string | null) => void;
+    onChangeFocusMode: (mode: CodeFocusMode) => void;
+    onChangeTopic: (constructId: string | null) => void;
     onToggleSymbolDrill: () => void;
     onOpenCustom: () => void;
   }
@@ -37,8 +47,12 @@
     selectedExerciseId,
     isCustomMode,
     symbolDrill,
+    focusMode,
+    topicConstructId,
     onUpdate,
     onSelectExercise,
+    onChangeFocusMode,
+    onChangeTopic,
     onToggleSymbolDrill,
     onOpenCustom,
   }: Props = $props();
@@ -51,8 +65,19 @@
   const primaryDurationPresets = [30, 60, 120, 180] as const;
 
   const showDifficulty = $derived(config.format !== 'zen' && !isCustomMode);
+  const showFocusSelect = $derived(config.format !== 'zen' && !isCustomMode && !symbolDrill);
+  const availableTopics = $derived(
+    config.language === 'mixed' ? [] : getConstructsForLanguage(config.language as CodeLanguageId)
+  );
+  const showTopicSelect = $derived(
+    showFocusSelect && focusMode === 'topic' && availableTopics.length > 0
+  );
   const showExerciseSelect = $derived(
-    config.format === 'completion' && !isCustomMode && !symbolDrill && config.language !== 'mixed'
+    config.format === 'completion' &&
+      !isCustomMode &&
+      !symbolDrill &&
+      config.language !== 'mixed' &&
+      focusMode !== 'topic'
   );
   const showTargetGroup = $derived(
     config.format === 'time' || config.format === 'exercises' || config.format === 'lines'
@@ -315,6 +340,53 @@
             options={difficultyOptions}
             onChange={handleDifficultyChange}
           />
+        </div>
+      {/if}
+
+      {#if showFocusSelect}
+        <div class="tb-labeled-control">
+          <span class="tb-group-label" aria-hidden="true">Focus</span>
+          <label class="select-wrap" title="Choose how exercises are selected">
+            <span class="sr-only">Practice focus</span>
+            <select
+              class="tb-select"
+              value={focusMode}
+              aria-label="Practice focus"
+              onchange={(event) => {
+                const next = (event.currentTarget as HTMLSelectElement).value as CodeFocusMode;
+                onChangeFocusMode(next);
+              }}
+            >
+              <option value="mixed">Mixed</option>
+              <option value="topic">Topic</option>
+              <option value="weak-keys">Weak keys</option>
+              <option value="adaptive">Adaptive</option>
+            </select>
+            <ChevronDown size={15} class="select-chevron" aria-hidden="true" />
+          </label>
+        </div>
+      {/if}
+
+      {#if showTopicSelect}
+        <div class="tb-labeled-control">
+          <span class="tb-group-label" aria-hidden="true">Topic</span>
+          <label class="select-wrap" title="Choose a language-specific syntax construct">
+            <span class="sr-only">Syntax topic</span>
+            <select
+              class="tb-select exercise-select"
+              value={topicConstructId ?? availableTopics[0]?.id ?? ''}
+              aria-label="Syntax topic"
+              onchange={(event) => {
+                const val = (event.currentTarget as HTMLSelectElement).value;
+                onChangeTopic(val || null);
+              }}
+            >
+              {#each availableTopics as topic (topic.id)}
+                <option value={topic.id}>{topic.label}</option>
+              {/each}
+            </select>
+            <ChevronDown size={15} class="select-chevron" aria-hidden="true" />
+          </label>
         </div>
       {/if}
 

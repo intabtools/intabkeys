@@ -2,10 +2,13 @@
   import { onDestroy } from 'svelte';
   import {
     TypingSessionEngine,
+    getWeakCharacters,
     type CharacterState,
     type CodePracticeConfig,
     type SessionSnapshot,
   } from '../../core/index.ts';
+  import { SessionAdaptiveState } from '../../content/code/adaptive.ts';
+  import { getConstructsForLanguage } from '../../content/code/constructRegistry.ts';
   import {
     buildLineCountPromptLazy,
     buildMultiExercisePromptLazy,
@@ -15,6 +18,7 @@
   import { getCodeLanguageDisplayName, getCodeLanguageMeta } from '../../content/code/meta.ts';
   import type {
     CodeExercise,
+    CodeFocusMode,
     CodeLanguageId,
     CodeLanguageSelection,
   } from '../../content/code/types.ts';
@@ -61,7 +65,12 @@
   let customLanguage = $state<CodeLanguageId>('javascript');
   let isCustomMode = $state(false);
   let symbolDrill = $state(false);
+  let focusMode = $state<CodeFocusMode>('mixed');
+  let topicConstructId = $state<string | null>(null);
   let lastExerciseId: string | null = null;
+  let activeExercise: CodeExercise | null = null;
+  // Strictly in-memory session state (persistent history is disabled by default).
+  const sessionAdaptive = new SessionAdaptiveState();
   let showCustomModal = $state(false);
   let isFocused = $state(false);
   let pasteNotice = $state(false);
@@ -216,6 +225,10 @@
       const ex = await pickCodeExerciseLazy(langSel, cfg.difficulty, seed, exerciseId, {
         symbolDrill: useSymbolDrill,
         excludeId,
+        focusMode,
+        topicConstructId,
+        weakChars: sessionAdaptive.getWeakChars(),
+        constructCounts: sessionAdaptive.getConstructCountsSnapshot(),
       });
       exercises = [ex];
       targetText = ex.code;
@@ -257,6 +270,7 @@
     }
 
     const firstEx = exercises[0];
+    activeExercise = firstEx ?? null;
     if (firstEx) {
       lastExerciseId = firstEx.id;
     }
@@ -352,6 +366,9 @@
       if (next.status !== 'active') {
         stopTicker();
         if (next.status === 'completed' && lastStatus !== 'completed') {
+          if (activeExercise && !isCustomMode) {
+            sessionAdaptive.recordExercise(activeExercise, getWeakCharacters(next.charStats, 1));
+          }
           liveAnnouncement = `Session complete. ${Math.round(next.metrics.wpm)} words per minute, ${Math.round(next.metrics.accuracy)} percent accuracy.`;
         }
         lastStatus = next.status;
@@ -395,6 +412,9 @@
     } else {
       stopTicker();
       if (next.status === 'completed' && lastStatus !== 'completed') {
+        if (activeExercise && !isCustomMode) {
+          sessionAdaptive.recordExercise(activeExercise, getWeakCharacters(next.charStats, 1));
+        }
         liveAnnouncement = `Session complete. ${Math.round(next.metrics.wpm)} words per minute, ${Math.round(next.metrics.accuracy)} percent accuracy.`;
       }
     }
@@ -466,6 +486,15 @@
 
   function handleConfigUpdate(patch: Partial<CodePracticeConfig>): void {
     const next = normalizeCodeConfigForChange(config, patch);
+    if (patch.language !== undefined) {
+      if (patch.language === 'mixed') {
+        topicConstructId = null;
+        if (focusMode === 'topic') focusMode = 'mixed';
+      } else {
+        const topics = getConstructsForLanguage(patch.language as CodeLanguageId);
+        topicConstructId = topics[0]?.id ?? null;
+      }
+    }
     const switchingLangOrDiff =
       patch.language !== undefined || patch.difficulty !== undefined || patch.format !== undefined;
     void rebuildSession(
@@ -477,16 +506,25 @@
     );
   }
 
+  function handleChangeFocusMode(nextMode: CodeFocusMode): void {
+    focusMode = nextMode;
+    if (nextMode === 'topic' && config.language !== 'mixed' && !topicConstructId) {
+      topicConstructId = getConstructsForLanguage(config.language as CodeLanguageId)[0]?.id ?? null;
+    }
+    void rebuildSession(config, true, null, false, false, false, lastExerciseId);
+  }
+
+  function handleChangeTopic(nextTopicId: string | null): void {
+    topicConstructId = nextTopicId;
+    void rebuildSession(config, true, null, false, false, false, lastExerciseId);
+  }
+
   function handleSelectExercise(exerciseId: string | null): void {
     void rebuildSession(config, exerciseId === null, exerciseId, false, false);
   }
 
   function handleRestartSamePrompt(): void {
     stopTicker();
-    if (snapshot.status === 'completed' || snapshot.status === 'cancelled') {
-      void rebuildSession(config, false, selectedExerciseId, true, isCustomMode);
-      return;
-    }
     engine.restart();
     adapter.setSessionId(engine.currentSessionId);
     lastStatus = 'idle';
@@ -560,8 +598,12 @@
       {selectedExerciseId}
       {isCustomMode}
       {symbolDrill}
+      {focusMode}
+      {topicConstructId}
       onUpdate={handleConfigUpdate}
       onSelectExercise={handleSelectExercise}
+      onChangeFocusMode={handleChangeFocusMode}
+      onChangeTopic={handleChangeTopic}
       onToggleSymbolDrill={handleToggleSymbolDrill}
       onOpenCustom={() => {
         showCustomModal = true;

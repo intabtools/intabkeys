@@ -36,27 +36,40 @@
   {:else if view === 'privacy'}
     <h1>Privacy</h1>
     <p>
-      InTab Keys runs its typing interface and future practice processing directly in your browser.
-      There are no user accounts, ads, subscriptions, analytics, telemetry, tracking pixels, or
-      remote error reporters.
+      InTab Keys runs typing practice, scoring, and content generation directly in your browser.
+      There are no accounts, ads, subscriptions, analytics, telemetry, fingerprinting, tracking
+      pixels, Cloudflare Web Analytics, or remote error reporters.
     </p>
     <h2>What stays on your device</h2>
     <ul>
       <li>
-        A manual light or dark theme choice is kept temporarily in <code>sessionStorage</code> under
-        <code>intabkeys.theme</code> for the current browser tab session. New sessions follow your device
-        color scheme.
+        Persistent practice history is <strong>disabled by default</strong> and only turns on if you explicitly
+        opt in. When enabled, records are stored exclusively in your browser using IndexedDB.
       </li>
-      <li>No typed text, custom code, or practice history is uploaded to any server.</li>
       <li>
-        All assets in this build are served from the same origin with no external CDN requests.
+        When persistent history is disabled, adaptive practice and weak-key suggestions use
+        temporary in-memory session data only and clear when you close the tab.
       </li>
+      <li>
+        Raw keystroke logs, custom text, and custom code are never persisted or uploaded to any
+        server.
+      </li>
+      <li>
+        Backup export and import operate strictly through local files on your device. Controls to
+        disable history and permanently delete stored records keep you in full control.
+      </li>
+      <li>
+        A manual light or dark theme choice is kept temporarily in <code>sessionStorage</code> under
+        <code>intabkeys.theme</code> for the current tab session. New sessions follow your device color
+        scheme.
+      </li>
+      <li>All assets are served from the same origin with no external font or CDN requests.</li>
     </ul>
     <h2>Standard website hosting</h2>
     <p>
       When you first load the site in your browser, ordinary HTTP requests for static files (HTML,
-      CSS, JavaScript, and icons) are handled by the static web host. InTab Keys does not collect or
-      transmit practice data on top of those standard static hosting requests.
+      CSS, JavaScript, and icons) are handled by the static web host. InTab Keys does not collect,
+      log, or transmit typing activity on top of those standard static hosting requests.
     </p>
   {:else}
     <h1>Help</h1>

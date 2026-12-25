@@ -228,6 +228,7 @@ test.describe('Phase 4 code practice', () => {
     page,
   }) => {
     await openCodeMode(page);
+    await expect(page.locator('.exercise-title')).not.toHaveText('Loading exercises...');
     const initialTitle = (await page.locator('.exercise-title').textContent()) ?? '';
     await page.getByRole('button', { name: 'Restart session (Esc)' }).click();
     await expect(page.locator('.exercise-title')).toHaveText(initialTitle);
@@ -240,5 +241,28 @@ test.describe('Phase 4 code practice', () => {
     await symbolsBtn.click();
     await expect(symbolsBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.exercise-title')).toContainText('symbol check');
+  });
+
+  test('supports Topic, Weak keys, and Adaptive focus modes without persisting history by default', async ({
+    page,
+  }) => {
+    await openCodeMode(page);
+    await page.getByLabel('Programming language').selectOption('rust');
+    await page.getByLabel('Practice focus').selectOption('topic');
+
+    const topicSelect = page.getByLabel('Syntax topic');
+    await expect(topicSelect).toBeVisible();
+    await topicSelect.selectOption('rust:lifetimes');
+    await expect(page.locator('.exercise-title')).toContainText('lifetime');
+
+    await page.getByLabel('Practice focus').selectOption('weak-keys');
+    await expect(topicSelect).toBeHidden();
+
+    await page.getByLabel('Practice focus').selectOption('adaptive');
+    await expect(page.locator('.code-lines')).toBeVisible();
+
+    const persistedKeys = await page.evaluate(() => Object.keys(window.localStorage));
+    expect(persistedKeys).not.toContain('intabkeys.code.recent');
+    expect(persistedKeys).not.toContain('intabkeys.text.recent');
   });
 });
