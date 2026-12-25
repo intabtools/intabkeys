@@ -15,8 +15,8 @@ export const VIEW_PATHS: Record<AppView, string> = {
 };
 
 export const VIEW_TITLES: Record<AppView, string> = {
-  workspace: 'InTab Keys — Privacy-First Typing and Coding Practice',
-  about: 'About — InTab Keys',
-  privacy: 'Privacy — InTab Keys',
-  help: 'Help — InTab Keys',
+  workspace: 'InTab Keys: Privacy-First Typing and Coding Practice',
+  about: 'About | InTab Keys',
+  privacy: 'Privacy | InTab Keys',
+  help: 'Help | InTab Keys',
 };

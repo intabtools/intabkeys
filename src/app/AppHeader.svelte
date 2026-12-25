@@ -1,25 +1,23 @@
 <script lang="ts">
-  import { Code2, Monitor, Moon, ShieldCheck, Sun, Type } from '@lucide/svelte';
   import BrandMark from '../shared/components/BrandMark.svelte';
+  import DuotoneIcon from '../shared/components/DuotoneIcon.svelte';
   import SegmentedControl from '../shared/components/SegmentedControl.svelte';
-  import type { AppView, PracticeMode, ThemePreference } from '../shared/types/app.ts';
+  import type { AppView, PracticeMode, ResolvedTheme } from '../shared/types/app.ts';
 
   interface Props {
     mode: PracticeMode;
     view: AppView;
-    themePreference: ThemePreference;
+    theme: ResolvedTheme;
     onModeChange: (mode: PracticeMode) => void;
     onNavigate: (view: AppView) => void;
-    onCycleTheme: () => void;
+    onToggleTheme: () => void;
   }
 
-  let { mode, view, themePreference, onModeChange, onNavigate, onCycleTheme }: Props = $props();
+  let { mode, view, theme, onModeChange, onNavigate, onToggleTheme }: Props = $props();
 
-  const themeLabels: Record<ThemePreference, string> = {
-    system: 'Theme: System (click to switch to Light)',
-    light: 'Theme: Light (click to switch to Dark)',
-    dark: 'Theme: Dark (click to switch to System)',
-  };
+  const toggleThemeLabel = $derived(
+    theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+  );
 
   function handleLinkClick(event: MouseEvent, target: AppView): void {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -38,7 +36,7 @@
       aria-label="InTab Keys home"
       onclick={(event) => handleLinkClick(event, 'workspace')}
     >
-      <BrandMark size={26} />
+      <BrandMark size={30} />
       <span class="wordmark"><strong>InTab</strong> <span>Keys</span></span>
     </a>
 
@@ -48,8 +46,22 @@
         value={mode}
         compact
         options={[
-          { value: 'text', label: 'Text', icon: textIcon },
-          { value: 'code', label: 'Code', icon: codeIcon },
+          {
+            value: 'text',
+            label: 'Text',
+            icon: textIcon,
+            accent: 'var(--accent-text)',
+            accentSoft: 'var(--accent-text-soft)',
+            accentEdge: 'var(--accent-text-edge)',
+          },
+          {
+            value: 'code',
+            label: 'Code',
+            icon: codeIcon,
+            accent: 'var(--accent-code)',
+            accentSoft: 'var(--accent-code-soft)',
+            accentEdge: 'var(--accent-code-edge)',
+          },
         ]}
         onChange={onModeChange}
       />
@@ -63,23 +75,23 @@
         title="All practice runs locally on your device"
         onclick={(event) => handleLinkClick(event, 'privacy')}
       >
-        <ShieldCheck size={15} aria-hidden="true" />
+        <span class="privacy-icon">
+          <DuotoneIcon name="privacy" size={16} />
+        </span>
         <span class="privacy-label">Runs on your device</span>
       </a>
 
       <button
         type="button"
-        class="icon-btn"
-        aria-label={themeLabels[themePreference]}
-        title={themeLabels[themePreference]}
-        onclick={onCycleTheme}
+        class={['icon-btn header-icon-btn', theme === 'dark' ? 'is-sun' : 'is-moon']}
+        aria-label={toggleThemeLabel}
+        title={toggleThemeLabel}
+        onclick={onToggleTheme}
       >
-        {#if themePreference === 'system'}
-          <Monitor size={18} aria-hidden="true" />
-        {:else if themePreference === 'light'}
-          <Sun size={18} aria-hidden="true" />
+        {#if theme === 'dark'}
+          <DuotoneIcon name="theme-light" size={19} />
         {:else}
-          <Moon size={18} aria-hidden="true" />
+          <DuotoneIcon name="theme-dark" size={19} />
         {/if}
       </button>
     </div>
@@ -87,11 +99,11 @@
 </header>
 
 {#snippet textIcon()}
-  <Type size={15} />
+  <DuotoneIcon name="text" size={16} />
 {/snippet}
 
 {#snippet codeIcon()}
-  <Code2 size={15} />
+  <DuotoneIcon name="code" size={16} />
 {/snippet}
 
 <style>
@@ -99,19 +111,30 @@
     position: sticky;
     top: 0;
     z-index: var(--z-sticky);
-    background-color: var(--background);
+    background-color: var(--header);
     border-bottom: 1px solid var(--border);
+    box-shadow: var(--rim-highlight);
+  }
+
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .app-header {
+        background-color: var(--header-glass);
+        -webkit-backdrop-filter: blur(10px) saturate(1.15);
+        backdrop-filter: blur(10px) saturate(1.15);
+      }
+    }
   }
 
   .header-inner {
     max-width: var(--container-max);
     margin: 0 auto;
     min-height: var(--header-height);
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-6);
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-4);
   }
 
   .brand-link {
@@ -131,8 +154,8 @@
   }
 
   .wordmark {
-    font-size: 1.125rem;
-    letter-spacing: -0.02em;
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
     line-height: 1;
     white-space: nowrap;
   }
@@ -161,31 +184,58 @@
   .privacy-indicator {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.3125rem 0.625rem;
-    border-radius: var(--radius-pill);
-    font-size: var(--text-xs);
+    gap: 0.4375rem;
+    padding: 0.4375rem 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.84375rem;
     font-weight: 500;
     color: var(--text-muted);
-    background-color: var(--surface-2);
-    border: 1px solid var(--border);
+    background-color: transparent;
     white-space: nowrap;
     transition:
       color var(--duration-fast) var(--ease-standard),
-      border-color var(--duration-fast) var(--ease-standard),
       background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .privacy-icon {
+    display: inline-flex;
+    color: var(--accent);
   }
 
   .privacy-indicator:hover {
     color: var(--text);
-    border-color: var(--border-strong);
+    background-color: var(--surface-tonal);
+    box-shadow: var(--tonal-shadow);
     text-decoration: none;
   }
 
   .privacy-indicator.active {
     color: var(--accent);
     background-color: var(--accent-soft);
-    border-color: var(--accent);
+  }
+
+  .header-icon-btn {
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-tonal);
+    box-shadow: var(--tonal-shadow);
+    color: var(--text-muted);
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard),
+      transform var(--duration-instant) var(--ease-standard);
+  }
+
+  .header-icon-btn.is-sun:hover {
+    color: var(--accent-punctuation);
+    background-color: var(--accent-punctuation-soft);
+  }
+
+  .header-icon-btn.is-moon:hover {
+    color: var(--accent-code);
+    background-color: var(--accent-code-soft);
   }
 
   @media (max-width: 719.98px) {
@@ -195,11 +245,16 @@
         'brand actions'
         'mode mode';
       gap: var(--space-2);
-      padding: var(--space-2) var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      min-height: auto;
     }
 
     .brand-link {
       grid-area: brand;
+    }
+
+    .wordmark {
+      font-size: 1.125rem;
     }
 
     .header-actions {
@@ -222,8 +277,11 @@
       justify-content: center;
       padding: 0;
       border-radius: var(--radius-sm);
-      background-color: transparent;
-      border-color: transparent;
+    }
+
+    .header-icon-btn {
+      width: var(--touch-target);
+      height: var(--touch-target);
     }
   }
 </style>

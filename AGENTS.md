@@ -43,3 +43,16 @@ InTab Keys is a free, open-source, privacy-first typing and programming practice
 - Keep `AGENTS.md` and `docs/` concise and synchronized with implemented behavior. Do not duplicate content across files or create placeholder documentation for unbuilt features.
 - Keep AI session files, scratch directories, local overrides, and generated test reports excluded via `.gitignore`.
 - Never modify sibling repositories (such as `../intabpdf`) or introduce cross-repository dependencies, symlinks, or machine-specific paths.
+
+## Writing and editorial standards
+
+- Never use em dashes (Unicode `U+2014`) in project-authored content.
+- Write concise, natural and professional English.
+- Avoid generic AI-generated phrasing.
+- Avoid unnecessary adjectives, promotional language and repetitive explanations.
+- Prefer clear, descriptive interface labels.
+- Avoid redundant badges, decorative tags and unnecessary helper text.
+- Do not make unsupported claims about functionality, privacy, security or performance.
+- Maintain consistent terminology throughout the application and documentation.
+- Review all newly authored content against these standards before completing any task.
+- Keep `scripts/check-editorial.mjs` (`npm run check:editorial`) passing. Exceptions are strictly limited to legally required notices, verbatim attributed quotations, and intentional Unicode correctness test fixtures. Never disable em-dash input handling in the typing engine or modify user-provided custom text.

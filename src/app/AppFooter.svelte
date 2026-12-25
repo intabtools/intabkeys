@@ -54,13 +54,13 @@
 <style>
   .app-footer {
     border-top: 1px solid var(--border);
-    background-color: var(--background);
+    background-color: var(--footer);
   }
 
   .footer-inner {
     max-width: var(--container-max);
     margin: 0 auto;
-    padding: var(--space-4);
+    padding: var(--space-4) var(--space-6);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -69,7 +69,7 @@
   }
 
   .footer-meta {
-    font-size: var(--text-xs);
+    font-size: 0.84375rem;
     color: var(--text-subtle);
   }
 
@@ -77,11 +77,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-5);
   }
 
   .footer-link {
-    font-size: var(--text-xs);
+    font-size: 0.84375rem;
     color: var(--text-muted);
     transition: color var(--duration-fast) var(--ease-standard);
   }

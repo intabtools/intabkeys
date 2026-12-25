@@ -1,8 +1,8 @@
 import { THEME_STORAGE_KEY } from '../shared/constants/app.ts';
-import type { ResolvedTheme, ThemePreference } from '../shared/types/app.ts';
+import type { ResolvedTheme } from '../shared/types/app.ts';
 
-export function isThemePreference(value: string | null | undefined): value is ThemePreference {
-  return value === 'system' || value === 'light' || value === 'dark';
+export function isResolvedTheme(value: string | null | undefined): value is ResolvedTheme {
+  return value === 'light' || value === 'dark';
 }
 
 export function getSystemTheme(): ResolvedTheme {
@@ -12,51 +12,57 @@ export function getSystemTheme(): ResolvedTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-export function readStoredThemePreference(): ThemePreference {
+export function readSessionThemeOverride(
+  storage: Pick<Storage, 'getItem'> | null = typeof sessionStorage !== 'undefined'
+    ? sessionStorage
+    : null
+): ResolvedTheme | null {
+  if (!storage) return null;
   try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') {
-      return saved;
-    }
+    const saved = storage.getItem(THEME_STORAGE_KEY);
+    return isResolvedTheme(saved) ? saved : null;
   } catch {
     // Storage may be blocked in private or restricted browser contexts.
+    return null;
   }
-  return 'system';
 }
 
-export function writeStoredThemePreference(preference: ThemePreference): boolean {
+export function writeSessionThemeOverride(
+  theme: ResolvedTheme,
+  storage: Pick<Storage, 'setItem'> | null = typeof sessionStorage !== 'undefined'
+    ? sessionStorage
+    : null
+): boolean {
+  if (!storage) return false;
   try {
-    if (preference === 'system') {
-      localStorage.removeItem(THEME_STORAGE_KEY);
-    } else {
-      localStorage.setItem(THEME_STORAGE_KEY, preference);
-    }
+    storage.setItem(THEME_STORAGE_KEY, theme);
     return true;
   } catch {
     return false;
   }
 }
 
-export function resolveTheme(
-  preference: ThemePreference,
+export function resolveActiveTheme(
+  override: ResolvedTheme | null,
   systemTheme: ResolvedTheme
 ): ResolvedTheme {
-  return preference === 'system' ? systemTheme : preference;
+  return override ?? systemTheme;
 }
 
-export function applyTheme(preference: ThemePreference, systemTheme: ResolvedTheme): ResolvedTheme {
-  const resolved = resolveTheme(preference, systemTheme);
+export function getToggledTheme(current: ResolvedTheme): ResolvedTheme {
+  return current === 'dark' ? 'light' : 'dark';
+}
+
+export function applyTheme(
+  override: ResolvedTheme | null,
+  systemTheme: ResolvedTheme
+): ResolvedTheme {
+  const resolved = resolveActiveTheme(override, systemTheme);
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = resolved;
-    document.documentElement.dataset.themePreference = preference;
+    document.documentElement.dataset.themeSource = override === null ? 'system' : 'session';
   }
   return resolved;
-}
-
-export function getNextThemePreference(current: ThemePreference): ThemePreference {
-  if (current === 'system') return 'light';
-  if (current === 'light') return 'dark';
-  return 'system';
 }
 
 export function watchSystemTheme(onChange: (theme: ResolvedTheme) => void): () => void {

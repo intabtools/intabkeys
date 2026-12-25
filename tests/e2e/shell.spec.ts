@@ -22,7 +22,7 @@ test.describe('Phase 1 application shell', () => {
 
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { name: 'Text practice workspace' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Text typing practice' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Text' })).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('link', { name: 'Privacy: Runs on your device' })).toBeVisible();
 
@@ -43,28 +43,52 @@ test.describe('Phase 1 application shell', () => {
     await codeTab.press('ArrowLeft');
     await expect(textTab).toHaveAttribute('aria-checked', 'true');
     await expect(textTab).toBeFocused();
-    await expect(page.getByRole('heading', { name: 'Text practice workspace' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Text typing practice' })).toBeVisible();
   });
 
-  test('cycles and persists theme preference across reloads', async ({ page }) => {
+  test('follows device theme initially, persists manual toggle per tab session, and resets in new sessions', async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({ baseURL, colorScheme: 'light' });
+    const page = await context.newPage();
     await page.goto('/');
 
     const html = page.locator('html');
-    const themeBtn = page.getByRole('button', { name: /Theme:/ });
-
-    await expect(html).toHaveAttribute('data-theme-preference', 'system');
-
-    await themeBtn.click();
     await expect(html).toHaveAttribute('data-theme', 'light');
-    await expect(html).toHaveAttribute('data-theme-preference', 'light');
+    await expect(html).toHaveAttribute('data-theme-source', 'system');
+    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
 
-    await themeBtn.click();
+    // Follows live device scheme changes while no manual override exists
+    await page.emulateMedia({ colorScheme: 'dark' });
     await expect(html).toHaveAttribute('data-theme', 'dark');
-    await expect(html).toHaveAttribute('data-theme-preference', 'dark');
+    await expect(html).toHaveAttribute('data-theme-source', 'system');
+    await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
 
+    // Manual toggle switches directly and overrides device changes for the rest of the session
+    await page.getByRole('button', { name: 'Switch to light theme' }).click();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(html).toHaveAttribute('data-theme-source', 'session');
+    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    // Persists across mode/page navigation and tab reloads
+    await page.getByRole('link', { name: 'Privacy', exact: true }).click();
+    await expect(html).toHaveAttribute('data-theme', 'light');
     await page.reload();
-    await expect(html).toHaveAttribute('data-theme', 'dark');
-    await expect(html).toHaveAttribute('data-theme-preference', 'dark');
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(html).toHaveAttribute('data-theme-source', 'session');
+
+    // A fresh tab session has empty sessionStorage and follows device scheme again
+    const freshTab = await context.newPage();
+    await freshTab.emulateMedia({ colorScheme: 'dark' });
+    await freshTab.goto('/');
+    await expect(freshTab.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(freshTab.locator('html')).toHaveAttribute('data-theme-source', 'system');
+
+    await context.close();
   });
 
   test('navigates between info views and returns to workspace', async ({ page }) => {
@@ -81,7 +105,7 @@ test.describe('Phase 1 application shell', () => {
     await expect(page.getByRole('heading', { name: 'Help' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to workspace' }).click();
-    await expect(page.getByRole('heading', { name: 'Text practice workspace' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Text typing practice' })).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
   });
 

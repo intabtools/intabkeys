@@ -7,9 +7,10 @@ InTab Keys uses a small, layered architecture designed so domain logic, browser 
 ```text
 src/
 ├── app/        # Root shell, header, footer, lightweight History routing
+├── content/    # Typed human-language registry and local English datasets (Phase 3)
 ├── core/       # Framework-independent typing engine, timing, scoring, validation
-├── features/   # Feature views and workflows (Phase 1: InfoPage; Phases 3–5 expand)
-├── platform/   # Browser adapters (localStorage, theme media query; future IndexedDB/SW)
+├── features/   # Feature views and workflows (InfoPage, text-practice)
+├── platform/   # Browser adapters (localStorage theme, keyboard/IME input adapter)
 ├── shared/     # Reusable components, constants, and cross-layer types
 └── styles/     # Design tokens, light/dark themes, typography, base CSS
 ```

@@ -18,6 +18,13 @@ html {
   transition: background-color var(--duration-base) var(--ease-standard);
 }
 
+/* Snap all theme tokens in the same paint frame during manual theme toggles. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition-duration: 0s !important;
+}
+
 #app {
   min-height: 100%;
   display: flex;

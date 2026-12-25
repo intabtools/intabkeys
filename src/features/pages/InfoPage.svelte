@@ -43,7 +43,9 @@
     <h2>What stays on your device</h2>
     <ul>
       <li>
-        Theme preference is stored in <code>localStorage</code> under <code>intabkeys.theme</code>.
+        A manual light or dark theme choice is kept temporarily in <code>sessionStorage</code> under
+        <code>intabkeys.theme</code> for the current browser tab session. New sessions follow your device
+        color scheme.
       </li>
       <li>No typed text, custom code, or practice history is uploaded to any server.</li>
       <li>
@@ -64,8 +66,9 @@
       or End.
     </p>
     <p>
-      The theme button in the header cycles between <strong>System</strong>, <strong>Light</strong>,
-      and <strong>Dark</strong> modes and remembers your choice locally when browser storage is available.
+      In a new browser session, the theme follows your device color scheme automatically. Use the
+      sun or moon button in the header to switch directly between <strong>Light</strong> and
+      <strong>Dark</strong> modes for the current tab session.
     </p>
     <p>
       Typing tests, scoring formulas, keyboard shortcuts, custom content editors, local history, and

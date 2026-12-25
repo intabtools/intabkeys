@@ -1,20 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import InfoPage from '../features/pages/InfoPage.svelte';
+  import TextPracticeWorkspace from '../features/text-practice/TextPracticeWorkspace.svelte';
   import {
     applyTheme,
-    getNextThemePreference,
     getSystemTheme,
-    readStoredThemePreference,
+    getToggledTheme,
+    readSessionThemeOverride,
+    resolveActiveTheme,
     watchSystemTheme,
-    writeStoredThemePreference,
+    writeSessionThemeOverride,
   } from '../platform/theme.ts';
-  import type {
-    AppView,
-    PracticeMode,
-    ResolvedTheme,
-    ThemePreference,
-  } from '../shared/types/app.ts';
+  import type { AppView, PracticeMode, ResolvedTheme } from '../shared/types/app.ts';
   import AppFooter from './AppFooter.svelte';
   import AppHeader from './AppHeader.svelte';
   import WorkspacePlaceholder from './WorkspacePlaceholder.svelte';
@@ -24,11 +21,12 @@
   let view = $state<AppView>(
     typeof window !== 'undefined' ? resolveViewFromPath(window.location.pathname) : 'workspace'
   );
-  let themePreference = $state<ThemePreference>(readStoredThemePreference());
+  let themeOverride = $state<ResolvedTheme | null>(readSessionThemeOverride());
   let systemTheme = $state<ResolvedTheme>(getSystemTheme());
+  const activeTheme = $derived(resolveActiveTheme(themeOverride, systemTheme));
 
   $effect(() => {
-    applyTheme(themePreference, systemTheme);
+    applyTheme(themeOverride, systemTheme);
   });
 
   $effect(() => {
@@ -44,10 +42,21 @@
       view = resolveViewFromPath(window.location.pathname);
     };
 
+    // Re-sync on bfcache / tab restoration so session overrides and OS scheme stay accurate.
+    const handlePageShow = () => {
+      const stored = readSessionThemeOverride();
+      if (stored !== null) {
+        themeOverride = stored;
+      }
+      systemTheme = getSystemTheme();
+    };
+
     window.addEventListener('popstate', handlePopState);
+    window.addEventListener('pageshow', handlePageShow);
     return () => {
       stopWatchingTheme();
       window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   });
 
@@ -63,10 +72,14 @@
     navigateToView(nextView);
   }
 
-  function handleCycleTheme(): void {
-    const next = getNextThemePreference(themePreference);
-    themePreference = next;
-    writeStoredThemePreference(next);
+  function handleToggleTheme(): void {
+    document.documentElement.dataset.themeSwitching = '';
+    const next = getToggledTheme(activeTheme);
+    themeOverride = next;
+    writeSessionThemeOverride(next);
+    requestAnimationFrame(() => {
+      delete document.documentElement.dataset.themeSwitching;
+    });
   }
 </script>
 
@@ -75,15 +88,19 @@
 <AppHeader
   {mode}
   {view}
-  {themePreference}
+  theme={activeTheme}
   onModeChange={handleModeChange}
   onNavigate={handleNavigate}
-  onCycleTheme={handleCycleTheme}
+  onToggleTheme={handleToggleTheme}
 />
 
 <main id="main-content" class="app-main" tabindex="-1">
   {#if view === 'workspace'}
-    <WorkspacePlaceholder {mode} />
+    {#if mode === 'text'}
+      <TextPracticeWorkspace />
+    {:else}
+      <WorkspacePlaceholder {mode} />
+    {/if}
   {:else}
     <InfoPage {view} onBack={() => handleNavigate('workspace')} />
   {/if}

@@ -22,7 +22,10 @@ All packages in `package.json` are development/build tooling or bundled directly
 
 ## Fonts and assets
 
-- **Phase 1 fonts:** System UI and monospace font stacks only. No external font requests or bundled font binaries are included yet.
+- **Phase 1–3 fonts:** System UI and monospace font stacks only. No external font requests or bundled font binaries are included yet.
 - **Brand mark (`public/icons/favicon.svg`, `src/shared/components/BrandMark.svelte`):** Original SVG created for InTab Keys under the MIT License.
+- **English text content (`src/content/text/en/`):**
+  - `words.ts`, `symbols.ts`, `ENGLISH_SENTENCES`, `ENGLISH_PARAGRAPHS`, `ENGLISH_EXAM_PASSAGES`, and `en-q-09`: Original content created for InTab Keys under the MIT License.
+  - `ENGLISH_QUOTES` (`en-q-01` through `en-q-08`): Historical public-domain quotations attributed in-source (Aristotle, Aesop, Henry David Thoreau, Benjamin Franklin, Marie Curie, Marcus Aurelius, Seneca, Ada Lovelace).
 
 Verify exact transitive package licenses before release in Phase 7.

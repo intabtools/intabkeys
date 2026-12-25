@@ -6,6 +6,9 @@
     label: string;
     ariaLabel?: string;
     icon?: Snippet;
+    accent?: string;
+    accentSoft?: string;
+    accentEdge?: string;
   }
 </script>
 
@@ -27,6 +30,8 @@
       options.findIndex((option) => option.value === value)
     )
   );
+
+  const activeOption = $derived(options[activeIndex]);
 
   function selectByIndex(index: number): void {
     const target = options[index];
@@ -70,7 +75,9 @@
   class={['segmented', compact && 'compact']}
   role="radiogroup"
   aria-label={ariaLabel}
-  style="--segment-count: {options.length}; --active-index: {activeIndex};"
+  style="--segment-count: {options.length}; --active-index: {activeIndex}; --thumb-accent: {activeOption?.accent ??
+    'var(--accent)'}; --thumb-bg: {activeOption?.accentSoft ??
+    'var(--surface)'}; --thumb-edge: {activeOption?.accentEdge ?? 'var(--border)'};"
 >
   <span class="segment-thumb" aria-hidden="true"></span>
   {#each options as option, index (option.value)}
@@ -79,6 +86,7 @@
       type="button"
       role="radio"
       class={['segment-item', option.value === value && 'active']}
+      style={option.accent ? `--item-accent: ${option.accent};` : undefined}
       aria-checked={option.value === value}
       aria-label={option.ariaLabel ?? option.label}
       tabindex={index === activeIndex ? 0 : -1}
@@ -101,24 +109,29 @@
     display: inline-grid;
     grid-template-columns: repeat(var(--segment-count), minmax(0, 1fr));
     align-items: center;
-    padding: 3px;
+    padding: 4px;
     border-radius: var(--radius-md);
     background-color: var(--surface-2);
-    border: 1px solid var(--border);
+    box-shadow: var(--well-shadow);
     min-width: 0;
   }
 
   .segment-thumb {
     position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc((100% - 6px) / var(--segment-count));
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / var(--segment-count));
     border-radius: calc(var(--radius-md) - 3px);
     background-color: var(--surface);
-    box-shadow: var(--shadow-sm);
+    background-image: linear-gradient(var(--thumb-bg), var(--thumb-bg)), var(--material-skin);
+    border: 1px solid var(--thumb-edge);
+    box-shadow: var(--control-shadow);
     transform: translateX(calc(var(--active-index) * 100%));
-    transition: transform var(--duration-base) var(--ease-out);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-standard),
+      background-image var(--duration-fast) var(--ease-standard);
     pointer-events: none;
   }
 
@@ -128,34 +141,50 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.375rem;
-    min-height: 2rem;
-    padding: 0 0.875rem;
+    gap: 0.4375rem;
+    min-height: 2.25rem;
+    padding: 0 1.0625rem;
     border-radius: calc(var(--radius-md) - 3px);
-    font-size: var(--text-sm);
+    font-size: 0.90625rem;
     font-weight: 500;
     color: var(--text-muted);
     white-space: nowrap;
-    transition: color var(--duration-fast) var(--ease-standard);
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-instant) var(--ease-standard);
   }
 
   .segmented.compact .segment-item {
-    min-height: 1.875rem;
-    padding: 0 0.75rem;
+    min-height: 2.125rem;
+    padding: 0 0.9375rem;
+    font-size: var(--text-sm);
   }
 
   .segment-item:hover:not(.active) {
     color: var(--text);
   }
 
+  .segment-item:active {
+    transform: scale(0.98);
+  }
+
   .segment-item.active {
-    color: var(--accent);
+    color: var(--thumb-accent);
     font-weight: 600;
   }
 
   .segment-icon {
     display: inline-flex;
     align-items: center;
+    color: var(--item-accent, currentColor);
+    opacity: 0.88;
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .segment-item.active .segment-icon {
+    opacity: 1;
   }
 
   @media (max-width: 719.98px) {
@@ -166,7 +195,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .segment-thumb {
+    .segment-thumb,
+    .segment-item {
       transition: none;
     }
   }

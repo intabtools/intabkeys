@@ -4,12 +4,12 @@ The typing engine lives under `src/core/` and is completely independent of Svelt
 
 ## Module layout
 
-- `src/core/validation/config.ts` — Discriminated `PracticeConfig` types (`text` / `code`), `TypingBehaviorConfig`, validation (`validatePracticeConfig`), `getPersonalBestKey`, and `isPersonalBestEligible`.
-- `src/core/timing/clock.ts` — Injectable `MonotonicClock` interface and pause/elapsed helpers.
-- `src/core/typing/text.ts` — LF/CRLF normalization, grapheme segmentation (`Intl.Segmenter` with code-point fallback), symbol classification, and precomputed line-start lookup.
-- `src/core/typing/types.ts` — Shared character-cell, extra-character, input-event, and result types.
-- `src/core/scoring/metrics.ts` — Pure scoring formulas, consistency calculation, weak-character extraction, and `roundForDisplay`.
-- `src/core/session/engine.ts` — `TypingSessionEngine` state machine with incremental O(1) counters, duplicate-completion guard, and immutable snapshot output.
+- `src/core/validation/config.ts`: Discriminated `PracticeConfig` types (`text` / `code`), `TypingBehaviorConfig`, validation (`validatePracticeConfig`), `getPersonalBestKey`, and `isPersonalBestEligible`.
+- `src/core/timing/clock.ts`: Injectable `MonotonicClock` interface and pause/elapsed helpers.
+- `src/core/typing/text.ts`: LF/CRLF normalization, grapheme segmentation (`Intl.Segmenter` with code-point fallback), symbol classification, and precomputed line-start lookup.
+- `src/core/typing/types.ts`: Shared character-cell, extra-character, input-event, and result types.
+- `src/core/scoring/metrics.ts`: Pure scoring formulas, consistency calculation, weak-character extraction, and `roundForDisplay`.
+- `src/core/session/engine.ts`: `TypingSessionEngine` state machine with incremental O(1) counters, duplicate-completion guard, and immutable snapshot output.
 
 ## Lifecycle
 
@@ -34,11 +34,11 @@ idle ──(first accepted input)──▶ active ──(complete / timer / targ
 
 Browser layers translate keyboard, `beforeinput`/`input`, and composition events into typed engine calls:
 
-- `processText(rawText: string)` — Normalizes `\r\n`/`\r` to `\n`, segments into user-perceived graphemes, compares canonically equivalent NFC/NFD graphemes while preserving original target text and caret positions, and feeds each grapheme sequentially. Handles committed IME strings atomically without penalizing intermediate composition states.
-- `processTab()` — Handles `Tab` according to `tabBehavior` (`'literal'`, `'spaces-2'`, `'spaces-4'`, or `'ignore'`).
-- `processBackspace()` — Respects `backspaceMode` (`'allowed'`, `'current-word'`, `'disabled'`). Deletes extra characters attached before the caret before moving back into target characters.
-- `insertAssisted(rawText: string)` — Inserts matching target graphemes marked `isAssisted: true` (for auto-indent) without inflating manual speed or accuracy counters.
-- `tick()` — Advances timer checks for `time` / `exam` formats and completes cleanly at the exact duration boundary.
+- `processText(rawText: string)`: Normalizes `\r\n`/`\r` to `\n`, segments into user-perceived graphemes, compares canonically equivalent NFC/NFD graphemes while preserving original target text and caret positions, and feeds each grapheme sequentially. Handles committed IME strings atomically without penalizing intermediate composition states.
+- `processTab()`: Handles `Tab` according to `tabBehavior` (`'literal'`, `'spaces-2'`, `'spaces-4'`, or `'ignore'`).
+- `processBackspace()`: Respects `backspaceMode` (`'allowed'`, `'current-word'`, `'disabled'`). Deletes extra characters attached before the caret before moving back into target characters.
+- `insertAssisted(rawText: string)`: Inserts matching target graphemes marked `isAssisted: true` (for auto-indent) without inflating manual speed or accuracy counters.
+- `tick()`: Advances timer checks for `time` / `exam` formats and completes cleanly at the exact duration boundary.
 
 Browser adapters are responsible for ignoring modifier/navigation keys, buffering active IME compositions (`compositionstart` / `compositionupdate`), handling focus loss, and preventing unwanted paste during standard tests.
 
