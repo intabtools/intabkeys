@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "InTab Keys",
+  "short_name": "InTab Keys",
+  "description": "Free, open-source, privacy-first typing and coding practice that runs on your device.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ECEFF2",
+  "theme_color": "#087F75",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

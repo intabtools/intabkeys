@@ -1,0 +1,69 @@
+/* Reusable design tokens for InTab Keys, aligned with InTab Tools proportions and craft. */
+
+:root {
+  /* Fonts: system stacks for fast initial load with zero external requests */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Type scale (root 16px, compact chrome with comfortable prominent typing text) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-typing: clamp(1.5rem, 2.5vw, 2.25rem);
+  --text-typing-code: clamp(1rem, 1.35vw, 1.21875rem);
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Layout metrics (compact 64px desktop header, generous typing width) */
+  --header-height: 4rem;
+  --container-max: 78rem;
+  --stage-max: 78rem;
+  --control-height: 2.375rem;
+  --control-height-sm: 2.125rem;
+  --touch-target: 2.75rem;
+
+  /* Radii (modern rounded controls without excessive pill shapes) */
+  --radius-xs: 5px;
+  --radius-sm: 9px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+
+  /* Border thickness */
+  --border-width: 1px;
+
+  /* Iconography tokens */
+  --icon-size-sm: 16px;
+  --icon-size-md: 18px;
+  --icon-size-lg: 20px;
+  --icon-stroke: 1.8;
+  --icon-duotone-opacity: 0.25;
+
+  /* Motion tokens: crisp, responsive, non-distracting */
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-base: 180ms;
+  --duration-slow: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Z-index layers */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-popover: 40;
+  --z-dialog: 60;
+}
