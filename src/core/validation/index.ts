@@ -1,4 +1,7 @@
 export {
+  AUTO_PAUSE_THRESHOLDS_SECONDS,
+  DEFAULT_AUTO_PAUSE_ENABLED,
+  DEFAULT_AUTO_PAUSE_SECONDS,
   DEFAULT_CODE_BEHAVIOR,
   DEFAULT_TEXT_BEHAVIOR,
   DURATION_PRESETS_SECONDS,
@@ -11,6 +14,7 @@ export {
   MIN_LINE_COUNT,
   MIN_WORD_COUNT,
   WORD_COUNT_PRESETS,
+  getAutoPauseThresholdMs,
   getPersonalBestKey,
   getTimeLimitMs,
   isPauseAllowed,
@@ -18,6 +22,7 @@ export {
   validatePracticeConfig,
 } from './config.ts';
 export type {
+  AutoPauseThresholdSeconds,
   BackspaceMode,
   CodeDifficulty,
   CodePracticeConfig,

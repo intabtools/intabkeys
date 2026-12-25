@@ -6,29 +6,32 @@ import type {
   TextItem,
 } from '../../types.ts';
 import {
+  SelectionMemory,
+  createSeededRng,
+  selectDiverseCandidate,
+  shuffledCopy,
+} from '../../selection.ts';
+import {
   ENGLISH_EXAM_PASSAGES,
   ENGLISH_PARAGRAPHS,
   ENGLISH_QUOTES,
   ENGLISH_SENTENCES,
 } from './passages.ts';
 import { ENGLISH_WORDS } from './words.ts';
-import { NUMBER_PATTERNS, PUNCTUATION_SENTENCES, SYMBOL_TOKENS } from './symbols.ts';
+import {
+  ACRONYMS,
+  CAPITALIZATION_DRILLS,
+  MIXED_CASE_TOKENS,
+  NUMBER_PATTERNS,
+  PROPER_NOUNS,
+  PUNCTUATION_SENTENCES,
+  SYMBOL_TOKENS,
+} from './symbols.ts';
 
 const ORIGINAL_ATTRIBUTION = { author: 'InTab Keys', license: 'original' } as const;
 const PUNCTUATION_MARKS = [',', '.', ';', ':', '!', '?'] as const;
 const SYMBOL_POOL = ['()', '[]', '{}', '&', '#', '@', '%', '*', '+', '=', '/', '-'] as const;
-
-function createRng(seed: number): () => number {
-  let state = seed >>> 0;
-  if (state === 0) state = 0x6d2b79f5;
-  return () => {
-    state += 0x6d2b79f5;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const textSelectionMemory = new SelectionMemory('intabkeys.text.recent');
 
 function pickRandom<T>(items: readonly T[], rng: () => number): T {
   const index = Math.floor(rng() * items.length);
@@ -47,6 +50,33 @@ function pickTargetWordCount(request: TextGenerationRequest): number {
   return 25;
 }
 
+const CAPITALIZATION_RATE: Record<TextGenerationRequest['difficulty'], number> = {
+  easy: 0.22,
+  normal: 0.3,
+  hard: 0.4,
+  expert: 0.48,
+};
+
+function applyCapitalization(
+  word: string,
+  difficulty: TextGenerationRequest['difficulty'],
+  rng: () => number
+): string {
+  const rate = CAPITALIZATION_RATE[difficulty];
+  if (rng() >= rate) return word;
+  const roll = rng();
+  if (roll < 0.32) {
+    return pickRandom(PROPER_NOUNS[difficulty], rng);
+  }
+  if (roll < 0.56) {
+    return pickRandom(ACRONYMS[difficulty], rng);
+  }
+  if (roll < 0.74 && difficulty !== 'easy') {
+    return pickRandom(MIXED_CASE_TOKENS[difficulty], rng);
+  }
+  return /^[a-z]/.test(word) ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}
+
 function decorateWord(
   word: string,
   request: TextGenerationRequest,
@@ -60,6 +90,8 @@ function decorateWord(
   } else if (request.includeSymbols && rng() < 0.14) {
     const sym = pickRandom(SYMBOL_TOKENS[request.difficulty], rng);
     out = rng() < 0.5 ? `${out} ${sym}` : sym;
+  } else if (request.includeCapitalization) {
+    out = applyCapitalization(out, request.difficulty, rng);
   }
   if (request.includePunctuation) {
     if (index === 0 || (rng() < 0.16 && /^[a-z]/.test(out))) {
@@ -78,13 +110,22 @@ function buildWordsPrompt(request: TextGenerationRequest, rng: () => number): Ge
   const pool = ENGLISH_WORDS[request.difficulty];
   const targetCount = pickTargetWordCount(request);
   const words: string[] = [];
+  let bag = shuffledCopy(pool, rng);
+  let bagIdx = 0;
   let prev = '';
 
   while (words.length < targetCount) {
-    let candidate = pickRandom(pool, rng);
-    if (candidate === prev && pool.length > 1) {
-      candidate = pickRandom(pool, rng);
+    if (bagIdx >= bag.length) {
+      bag = shuffledCopy(pool, rng);
+      if (bag.length > 1 && bag[0] === prev) {
+        const swap = bag[1] as string;
+        bag[1] = bag[0] as string;
+        bag[0] = swap;
+      }
+      bagIdx = 0;
     }
+    const candidate = bag[bagIdx] as string;
+    bagIdx += 1;
     prev = candidate;
     const decorated = decorateWord(candidate, request, rng, words.length, targetCount);
     words.push(...decorated.split(' ').filter(Boolean));
@@ -113,7 +154,18 @@ function buildFromCollection(
   extendForTimed = false
 ): GeneratedTextPrompt {
   const pool = selectByDifficulty(items, request.difficulty);
-  const first = pickRandom(pool, rng);
+  const picked = selectDiverseCandidate(
+    pool.map((item) => ({ item, id: item.id, text: item.text, family: request.category })),
+    textSelectionMemory,
+    request.seed ?? Date.now()
+  );
+  const first = picked?.item ?? pickRandom(pool, rng);
+  textSelectionMemory.record({
+    id: first.id,
+    exactHash: first.id,
+    family: request.category,
+  });
+
   if (!extendForTimed || (request.format !== 'time' && request.format !== 'exam')) {
     return {
       text: first.text,
@@ -125,10 +177,24 @@ function buildFromCollection(
 
   const targetWords = pickTargetWordCount(request);
   const chunks: string[] = [first.text];
+  const usedIds = new Set<string>([first.id]);
   let count = first.text.split(/\s+/).length;
+  let bag = shuffledCopy(items, rng);
+  let idx = 0;
   let guard = 0;
-  while (count < targetWords && guard < 12) {
-    const next = pickRandom(items, rng);
+  while (count < targetWords && guard < 16) {
+    if (idx >= bag.length) {
+      bag = shuffledCopy(items, rng);
+      idx = 0;
+      usedIds.clear();
+    }
+    const next = bag[idx] as TextItem;
+    idx += 1;
+    if (usedIds.has(next.id)) {
+      guard += 1;
+      continue;
+    }
+    usedIds.add(next.id);
     chunks.push(next.text);
     count += next.text.split(/\s+/).length;
     guard += 1;
@@ -250,6 +316,43 @@ function buildPunctuationPrompt(
   };
 }
 
+function buildCapitalizationPrompt(
+  request: TextGenerationRequest,
+  rng: () => number
+): GeneratedTextPrompt {
+  const sentences = CAPITALIZATION_DRILLS[request.difficulty];
+  const bag = shuffledCopy(sentences, rng);
+  const first = bag[0] as string;
+  if (request.format !== 'time' && request.format !== 'exam' && request.format !== 'words') {
+    return { text: first, attribution: ORIGINAL_ATTRIBUTION, itemId: null, isMultiline: false };
+  }
+  const targetWords = pickTargetWordCount(request);
+  const chunks: string[] = [first];
+  let count = first.split(/\s+/).length;
+  let idx = 1;
+  let guard = 0;
+  while (count < targetWords && guard < 16) {
+    const nextPool =
+      idx % 2 === 0
+        ? [
+            pickRandom(PROPER_NOUNS[request.difficulty], rng),
+            pickRandom(ACRONYMS[request.difficulty], rng),
+            pickRandom(MIXED_CASE_TOKENS[request.difficulty], rng),
+          ].join(' ')
+        : (bag[idx % bag.length] as string);
+    chunks.push(nextPool);
+    count += nextPool.split(/\s+/).length;
+    idx += 1;
+    guard += 1;
+  }
+  return {
+    text: chunks.join(' '),
+    attribution: ORIGINAL_ATTRIBUTION,
+    itemId: null,
+    isMultiline: false,
+  };
+}
+
 export const ENGLISH_CATEGORIES: readonly TextCategory[] = [
   'words',
   'sentences',
@@ -258,6 +361,7 @@ export const ENGLISH_CATEGORIES: readonly TextCategory[] = [
   'numbers',
   'punctuation',
   'symbols',
+  'capitalization',
   'weak-keys',
   'custom',
 ];
@@ -282,7 +386,7 @@ export const englishLanguage: HumanLanguageDescriptor = {
       };
     }
 
-    const rng = createRng(request.seed ?? Date.now());
+    const rng = createSeededRng(request.seed ?? Date.now());
 
     if (request.format === 'exam') {
       return buildFromCollection(ENGLISH_EXAM_PASSAGES, request, rng, true);
@@ -303,6 +407,8 @@ export const englishLanguage: HumanLanguageDescriptor = {
         return buildPunctuationPrompt(request, rng);
       case 'symbols':
         return buildSymbolsPrompt(request, rng);
+      case 'capitalization':
+        return buildCapitalizationPrompt(request, rng);
       case 'weak-keys':
         return buildWeakKeyPrompt(request, rng);
     }

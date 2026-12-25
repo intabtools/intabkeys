@@ -40,9 +40,23 @@ export const NUMBER_PATTERNS: Record<TextDifficulty, readonly string[]> = {
   ],
 };
 
+/** Covers all 32 printable ASCII punctuation and symbol characters across difficulties. */
 export const SYMBOL_TOKENS: Record<TextDifficulty, readonly string[]> = {
-  easy: ['()', '[]', '{}', '!=', '==', '&&', '||', '->', '+=', '-='],
-  normal: ['(a+b)', '[0..9]', '{x:1}', 'a>=b', 'a<=b', 'f(x)', 'x!=y', '$10.00', '50%', '#tag'],
+  easy: ['()', '[]', '{}', '!=', '==', '&&', '||', '->', '+=', '-=', 'a+b', 'x/y', "it's", '"hi"'],
+  normal: [
+    '(a+b)',
+    '[0..9]',
+    '{x:1}',
+    'a>=b',
+    'a<=b',
+    'f(x)',
+    'x!=y',
+    '$10.00',
+    '50%',
+    '#tag',
+    'user_id',
+    'path\\file',
+  ],
   hard: [
     'a*b+c/d',
     'fn(x)=>x',
@@ -54,6 +68,8 @@ export const SYMBOL_TOKENS: Record<TextDifficulty, readonly string[]> = {
     '"ok",',
     '^a+b$',
     'i++',
+    '`cmd`',
+    'a?b:c',
   ],
   expert: [
     '^[a-z0-9_-]+$',
@@ -63,6 +79,8 @@ export const SYMBOL_TOKENS: Record<TextDifficulty, readonly string[]> = {
     'a===b&&c!==d',
     '{...p,id:1}',
     'x<<1|y>>2',
+    '`${k}=\\"${v}\\"`',
+    '~mask&0xFF',
   ],
 };
 
@@ -87,5 +105,107 @@ export const PUNCTUATION_SENTENCES: Record<TextDifficulty, readonly string[]> = 
   expert: [
     'Note (ref. #42-B): "If x >= 100%, clamp to 100.0; else round(x, 1)." Verified!',
     'Edge cases [0, -1, 1e-6] must match: strict (===), exact, and repeatable; no shortcuts!',
+  ],
+};
+
+export const PROPER_NOUNS: Record<TextDifficulty, readonly string[]> = {
+  easy: [
+    'London',
+    'Paris',
+    'Tokyo',
+    'Delhi',
+    'India',
+    'Japan',
+    'Monday',
+    'Friday',
+    'January',
+    'April',
+    'River',
+    'Ada',
+  ],
+  normal: [
+    'Berlin',
+    'Toronto',
+    'Sydney',
+    'Zurich',
+    'Lisbon',
+    'Wednesday',
+    'September',
+    'November',
+    'Newton',
+    'Curie',
+    'Euler',
+    'Gauss',
+  ],
+  hard: [
+    'Reykjavik',
+    'Edinburgh',
+    'Melbourne',
+    'Singapore',
+    'Fibonacci',
+    'Descartes',
+    'Lovelace',
+    'Turing',
+    'Fahrenheit',
+    'Mediterranean',
+  ],
+  expert: [
+    'Copenhagen',
+    'Kyoto',
+    'Helsinki',
+    'Archimedes',
+    'Alexandria',
+    'PostgreSQL',
+    'Kubernetes',
+    'Switzerland',
+    'Massachusetts',
+    'Byzantine',
+  ],
+};
+
+export const ACRONYMS: Record<TextDifficulty, readonly string[]> = {
+  easy: ['API', 'CPU', 'RAM', 'USB', 'PDF', 'URL', 'GPS', 'UTC', 'FAQ', 'SSD'],
+  normal: ['HTML', 'CSS', 'JSON', 'HTTP', 'HTTPS', 'SMTP', 'UUID', 'UTF', 'CLI', 'GUI'],
+  hard: ['ANSI', 'ASCII', 'POSIX', 'REGEX', 'SHA', 'TLS', 'WASM', 'DOM', 'ARIA', 'MIME'],
+  expert: ['ECMAScript', 'IEEE', 'OAUTH', 'GRPC', 'YAML', 'TOML', 'CORS', 'CSRF', 'HMAC', 'SIMD'],
+};
+
+export const MIXED_CASE_TOKENS: Record<TextDifficulty, readonly string[]> = {
+  easy: ['GitHub', 'iPhone', 'macOS', 'JavaScript', 'YouTube', 'OneDrive'],
+  normal: ['TypeScript', 'camelCase', 'PascalCase', 'OpenGL', 'GraphQL', 'NodeJS', 'InTab'],
+  hard: ['XMLHttpRequest', 'IndexedDB', 'WebSocket', 'ResizeObserver', 'DataTransfer', 'RegExp'],
+  expert: [
+    'getBoundingClientRect',
+    'MutationObserver',
+    'AudioContext',
+    'URLSearchParams',
+    'TextDecoder',
+    'AbortController',
+  ],
+};
+
+/** Natural capitalization drills covering all 26 uppercase and lowercase English letters. */
+export const CAPITALIZATION_DRILLS: Record<TextDifficulty, readonly string[]> = {
+  easy: [
+    'Alice, Bob, and Clara met in Delhi on Monday.',
+    'Keep Focus Steady: Quality Beats Quickness.',
+    'Visit Japan, Korea, Norway, or Wales in July.',
+    'Xavier and Yvonne packed Zero extra boxes on Friday.',
+  ],
+  normal: [
+    'HTTP and JSON power modern API services across UTC regions.',
+    'Ada Lovelace wrote notes in London before Zurich hosted conferences.',
+    'Use HTML, CSS, and TypeScript with GitHub for clean builds.',
+    'Quick Zebra jumps over Lazy Oxen while Quiet Foxes watch.',
+  ],
+  hard: [
+    'PostgreSQL, GraphQL, and IndexedDB handle strict UTF-8 validation in macOS and Linux.',
+    'WASM modules, CORS headers, and TLS certificates safeguard API endpoints.',
+    'Review camelCase vs PascalCase naming across ResizeObserver and WebSocket handlers.',
+  ],
+  expert: [
+    'ECMAScript XMLHttpRequest, URLSearchParams, and AbortController manage async HTTP/TLS streams.',
+    'IEEE 754 precision matters in OpenGL, SIMD, and cryptographic HMAC-SHA pipelines.',
+    'Verify ARIA roles, ASCII bounds (A-Z, a-z, 0-9), and CSRF protections before release.',
   ],
 };

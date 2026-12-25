@@ -24,11 +24,12 @@ export class SessionTimer {
     this.pausedEver = false;
   }
 
-  pause(): boolean {
+  pause(atTimestamp?: number): boolean {
     if (this.startedAt === null || this.pausedAt !== null || this.frozenElapsedMs !== null) {
       return false;
     }
-    this.pausedAt = this.clock.now();
+    const candidate = atTimestamp ?? this.clock.now();
+    this.pausedAt = Math.max(this.startedAt, Math.min(candidate, this.clock.now()));
     this.pausedEver = true;
     return true;
   }

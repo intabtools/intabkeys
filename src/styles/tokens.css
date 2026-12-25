@@ -14,7 +14,7 @@
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
   --text-typing: clamp(1.5rem, 2.5vw, 2.25rem);
-  --text-typing-code: clamp(0.95rem, 1.35vw, 1.15rem);
+  --text-typing-code: clamp(1rem, 1.35vw, 1.21875rem);
 
   /* Spacing scale */
   --space-1: 0.25rem;

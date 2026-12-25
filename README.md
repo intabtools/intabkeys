@@ -8,7 +8,7 @@ Free, open-source, privacy-first typing and programming practice that runs entir
 
 ## Status
 
-Currently at **Phase 3 (Text Practice)**. The project scaffold, InTab Tools design tokens, teal keyboard brand mark, responsive shell, framework-independent typing engine, local English text workspace, CI workflow, and security headers are in place. Code practice, persistent history, and offline caching are planned for later phases; see [docs/roadmap.md](docs/roadmap.md).
+Currently at **Phase 4 (Code Practice)**. The project scaffold, InTab Tools design tokens, teal keyboard brand mark, responsive shell, framework-independent typing engine, local English text workspace (with independent `Capitalization` modifier and all 32 ASCII punctuation/symbol characters), and lazy-loaded local code practice workspace (18 languages, 180 curated exercises covering 32/32 programming symbols, 5-family deterministic procedural generator, Mixed mode, Symbols drills, lazy `highlight.js` highlighting, and repetition prevention) are in place. Persistent history and offline service-worker caching are planned for later phases; see [docs/roadmap.md](docs/roadmap.md).
 
 ## Requirements
 

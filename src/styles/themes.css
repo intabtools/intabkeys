@@ -60,6 +60,10 @@
   --accent-symbols-soft: rgba(219, 39, 119, 0.11);
   --accent-symbols-edge: rgba(190, 24, 93, 0.32);
 
+  --accent-capitalization: #4338ca;
+  --accent-capitalization-soft: rgba(67, 56, 202, 0.11);
+  --accent-capitalization-edge: rgba(67, 56, 202, 0.32);
+
   /* Progressive difficulty accents */
   --accent-diff-easy: #15803d;
   --accent-diff-easy-soft: rgba(22, 163, 74, 0.12);
@@ -97,6 +101,28 @@
   --char-incorrect-bg: rgba(220, 38, 38, 0.12);
   --char-corrected: #b45309;
   --caret-color: #087f75;
+
+  /* Code surface and accessible syntax highlighting tokens (light) */
+  --code-surface: #ffffff;
+  --code-gutter: #f5f7f9;
+  --code-gutter-text: #8b99a4;
+  --code-gutter-active: #066b62;
+  --code-active-line: rgba(8, 127, 117, 0.055);
+  --code-ws: rgba(17, 27, 32, 0.14);
+  --syn-keyword: #7c3aed;
+  --syn-string: #0f766e;
+  --syn-comment: #6b7b88;
+  --syn-number: #b45309;
+  --syn-type: #0369a1;
+  --syn-title: #1d4ed8;
+  --syn-attr: #c2410c;
+  --syn-built-in: #0e7490;
+  --syn-literal: #be185d;
+  --syn-meta: #6d28d9;
+  --syn-operator: #334155;
+  --syn-variable: #111b20;
+  --syn-selector: #15803d;
+  --syn-tag: #be123c;
 
   /* Layered neutral contact + ambient elevation */
   --material-light: rgba(255, 255, 255, 0.65);
@@ -187,6 +213,10 @@
   --accent-symbols-soft: rgba(244, 114, 182, 0.15);
   --accent-symbols-edge: rgba(244, 114, 182, 0.36);
 
+  --accent-capitalization: #818cf8;
+  --accent-capitalization-soft: rgba(129, 140, 248, 0.15);
+  --accent-capitalization-edge: rgba(129, 140, 248, 0.36);
+
   /* Progressive difficulty accents */
   --accent-diff-easy: #4ade80;
   --accent-diff-easy-soft: rgba(74, 222, 128, 0.15);
@@ -224,6 +254,28 @@
   --char-incorrect-bg: rgba(248, 113, 113, 0.18);
   --char-corrected: #fbbf24;
   --caret-color: #99e4d7;
+
+  /* Code surface and accessible syntax highlighting tokens (dark) */
+  --code-surface: #13191e;
+  --code-gutter: #0f1419;
+  --code-gutter-text: #566774;
+  --code-gutter-active: #99e4d7;
+  --code-active-line: rgba(153, 228, 215, 0.065);
+  --code-ws: rgba(238, 242, 245, 0.13);
+  --syn-keyword: #c4b5fd;
+  --syn-string: #5eead4;
+  --syn-comment: #768896;
+  --syn-number: #fcd34d;
+  --syn-type: #7dd3fc;
+  --syn-title: #93c5fd;
+  --syn-attr: #fdba74;
+  --syn-built-in: #67e8f9;
+  --syn-literal: #f9a8d4;
+  --syn-meta: #d8b4fe;
+  --syn-operator: #cbd5e1;
+  --syn-variable: #e6edf2;
+  --syn-selector: #86efac;
+  --syn-tag: #fda4af;
 
   /* Layered dark elevation */
   --material-light: rgba(255, 255, 255, 0.05);

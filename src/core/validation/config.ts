@@ -10,12 +10,21 @@ export type CodeDifficulty = 'beginner' | 'intermediate' | 'advanced';
 export type ErrorBehavior = 'continue' | 'stop';
 export type BackspaceMode = 'allowed' | 'current-word' | 'disabled';
 export type TabBehavior = 'literal' | 'spaces-2' | 'spaces-4' | 'ignore';
+export type AutoPauseThresholdSeconds = 5 | 10 | 15 | 30 | 60;
+
+export const AUTO_PAUSE_THRESHOLDS_SECONDS: readonly AutoPauseThresholdSeconds[] = [
+  5, 10, 15, 30, 60,
+] as const;
+export const DEFAULT_AUTO_PAUSE_ENABLED = true;
+export const DEFAULT_AUTO_PAUSE_SECONDS: AutoPauseThresholdSeconds = 10;
 
 export interface TypingBehaviorConfig {
   errorBehavior: ErrorBehavior;
   backspaceMode: BackspaceMode;
   tabBehavior: TabBehavior;
   autoIndent: boolean;
+  autoPauseEnabled?: boolean;
+  autoPauseSeconds?: AutoPauseThresholdSeconds;
 }
 
 export interface TextPracticeConfig {
@@ -29,6 +38,7 @@ export interface TextPracticeConfig {
   includeNumbers: boolean;
   includePunctuation: boolean;
   includeSymbols: boolean;
+  includeCapitalization?: boolean;
   behavior: TypingBehaviorConfig;
 }
 
@@ -79,6 +89,7 @@ const CODE_DIFFICULTIES: ReadonlySet<string> = new Set(['beginner', 'intermediat
 const ERROR_BEHAVIORS: ReadonlySet<string> = new Set(['continue', 'stop']);
 const BACKSPACE_MODES: ReadonlySet<string> = new Set(['allowed', 'current-word', 'disabled']);
 const TAB_BEHAVIORS: ReadonlySet<string> = new Set(['literal', 'spaces-2', 'spaces-4', 'ignore']);
+const AUTO_PAUSE_SET: ReadonlySet<number> = new Set(AUTO_PAUSE_THRESHOLDS_SECONDS);
 
 export const DEFAULT_TEXT_BEHAVIOR: Readonly<TypingBehaviorConfig> = Object.freeze({
   errorBehavior: 'continue',
@@ -136,12 +147,33 @@ function validateBehavior(
   if (typeof b.autoIndent !== 'boolean') {
     errors.push({ field: 'behavior.autoIndent', message: 'autoIndent must be a boolean.' });
   }
+  if (b.autoPauseEnabled !== undefined && typeof b.autoPauseEnabled !== 'boolean') {
+    errors.push({
+      field: 'behavior.autoPauseEnabled',
+      message: 'autoPauseEnabled must be a boolean.',
+    });
+  }
+  if (
+    b.autoPauseSeconds !== undefined &&
+    (typeof b.autoPauseSeconds !== 'number' || !AUTO_PAUSE_SET.has(b.autoPauseSeconds))
+  ) {
+    errors.push({
+      field: 'behavior.autoPauseSeconds',
+      message: 'autoPauseSeconds must be one of 5, 10, 15, 30, or 60.',
+    });
+  }
   if (errors.length > 0) return null;
   return {
     errorBehavior: b.errorBehavior as ErrorBehavior,
     backspaceMode: b.backspaceMode as BackspaceMode,
     tabBehavior: b.tabBehavior as TabBehavior,
     autoIndent: b.autoIndent as boolean,
+    ...(b.autoPauseEnabled !== undefined
+      ? { autoPauseEnabled: b.autoPauseEnabled as boolean }
+      : {}),
+    ...(b.autoPauseSeconds !== undefined
+      ? { autoPauseSeconds: b.autoPauseSeconds as AutoPauseThresholdSeconds }
+      : {}),
   };
 }
 
@@ -190,6 +222,12 @@ export function validatePracticeConfig(input: unknown): ConfigValidationResult {
         errors.push({ field: flag, message: `${flag} must be a boolean.` });
       }
     }
+    if (raw.includeCapitalization !== undefined && typeof raw.includeCapitalization !== 'boolean') {
+      errors.push({
+        field: 'includeCapitalization',
+        message: 'includeCapitalization must be a boolean.',
+      });
+    }
 
     if (errors.length > 0 || !behavior) {
       return { ok: false, errors };
@@ -204,6 +242,7 @@ export function validatePracticeConfig(input: unknown): ConfigValidationResult {
       includeNumbers: raw.includeNumbers as boolean,
       includePunctuation: raw.includePunctuation as boolean,
       includeSymbols: raw.includeSymbols as boolean,
+      includeCapitalization: Boolean(raw.includeCapitalization),
       behavior,
     };
     if (normalized.format === 'time' || normalized.format === 'exam') {
@@ -295,6 +334,18 @@ export function getTimeLimitMs(config: PracticeConfig): number | null {
   return null;
 }
 
+/** Returns the effective inactivity auto-pause threshold in ms, or null if ineligible/disabled. */
+export function getAutoPauseThresholdMs(config: PracticeConfig): number | null {
+  if (!isPauseAllowed(config.format)) {
+    return null;
+  }
+  if (config.behavior.autoPauseEnabled !== true) {
+    return null;
+  }
+  const seconds = config.behavior.autoPauseSeconds ?? DEFAULT_AUTO_PAUSE_SECONDS;
+  return seconds * 1000;
+}
+
 /** Deterministic canonical key used to keep personal-best comparisons fair and compatible. */
 export function getPersonalBestKey(config: PracticeConfig): string {
   const b = config.behavior;
@@ -309,7 +360,7 @@ export function getPersonalBestKey(config: PracticeConfig): string {
         : config.format === 'words'
           ? `wc=${config.wordCount ?? 0}`
           : 'target=none';
-    const toggles = `n=${config.includeNumbers ? 1 : 0}|p=${config.includePunctuation ? 1 : 0}|s=${config.includeSymbols ? 1 : 0}`;
+    const toggles = `n=${config.includeNumbers ? 1 : 0}|p=${config.includePunctuation ? 1 : 0}|s=${config.includeSymbols ? 1 : 0}|c=${config.includeCapitalization ? 1 : 0}`;
     return `v1|text|${lang}|${cat}|${config.format}|${target}|${config.difficulty}|${toggles}|${behaviorPart}`;
   }
 

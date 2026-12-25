@@ -17,16 +17,25 @@
   } from './config.ts';
 
   const CONTENT_SELECT_OPTIONS: ReadonlyArray<{ id: TextCategory; label: string }> = [
-    { id: 'words', label: 'Words' },
+    { id: 'words', label: 'Random words' },
     { id: 'sentences', label: 'Sentences' },
     { id: 'paragraphs', label: 'Paragraphs' },
     { id: 'quotes', label: 'Quotes' },
     { id: 'numbers', label: 'Number drills' },
     { id: 'punctuation', label: 'Punctuation drills' },
     { id: 'symbols', label: 'Symbol drills' },
+    { id: 'capitalization', label: 'Capitalization drills' },
     { id: 'weak-keys', label: 'Weak keys' },
     { id: 'custom', label: 'Custom text' },
   ];
+
+  const FORMAT_TOOLTIPS: Record<TextTestFormat, string> = {
+    time: 'Type until the countdown reaches zero',
+    words: 'Type a fixed number of words',
+    completion: 'Finish the full selected passage or drill',
+    zen: 'Untimed free typing with no preset target',
+    exam: 'Fixed-duration exam-style passage without pausing',
+  };
 
   interface Props {
     config: TextPracticeConfig;
@@ -145,12 +154,14 @@
 <div class={['toolbar-wrap', isActive && 'active-session']}>
   <div class="toolbar" role="toolbar" aria-label="Practice configuration">
     <div class="tb-row primary-row">
-      <div class="tb-group" role="group" aria-label="Test format">
+      <div class="tb-group" role="group" aria-label="Practice format">
+        <span class="tb-group-label" aria-hidden="true">Format</span>
         {#each TEXT_FORMAT_OPTIONS as opt (opt.id)}
           <button
             type="button"
             class={['tb-btn', config.format === opt.id && 'active']}
             aria-pressed={config.format === opt.id}
+            title={FORMAT_TOOLTIPS[opt.id]}
             onclick={() => selectFormat(opt.id)}
           >
             {opt.label}
@@ -160,12 +171,14 @@
 
       {#if formatSupportsDuration(config.format)}
         <span class="tb-sep" aria-hidden="true"></span>
-        <div class="tb-group" role="group" aria-label="Duration">
+        <div class="tb-group" role="group" aria-label="Session duration">
+          <span class="tb-group-label" aria-hidden="true">Target</span>
           {#each primaryDurationPresets as seconds (seconds)}
             <button
               type="button"
               class={['tb-btn tabular-nums', config.durationSeconds === seconds && 'active']}
               aria-pressed={config.durationSeconds === seconds}
+              title={`Practice for ${formatDurationLabel(seconds)}`}
               onclick={() => {
                 showCustomTarget = false;
                 onUpdate({ durationSeconds: seconds });
@@ -180,9 +193,9 @@
               'tb-btn icon-only tabular-nums',
               (showCustomTarget || isCustomDurationSelected) && 'active',
             ]}
-            aria-label="More durations or custom duration"
+            aria-label="Choose more durations or enter a custom duration"
             aria-expanded={showCustomTarget}
-            title="More durations / custom"
+            title="More durations or custom duration"
             onclick={() => {
               showCustomTarget = !showCustomTarget;
               customTargetValue = String(config.durationSeconds ?? 180);
@@ -198,12 +211,14 @@
         </div>
       {:else if config.format === 'words'}
         <span class="tb-sep" aria-hidden="true"></span>
-        <div class="tb-group" role="group" aria-label="Word count">
+        <div class="tb-group" role="group" aria-label="Target word count">
+          <span class="tb-group-label" aria-hidden="true">Target</span>
           {#each primaryWordPresets as count (count)}
             <button
               type="button"
               class={['tb-btn tabular-nums', config.wordCount === count && 'active']}
               aria-pressed={config.wordCount === count}
+              title={`Type ${count} words`}
               onclick={() => {
                 showCustomTarget = false;
                 onUpdate({ wordCount: count });
@@ -218,9 +233,9 @@
               'tb-btn icon-only tabular-nums',
               (showCustomTarget || isCustomWordSelected) && 'active',
             ]}
-            aria-label="More word counts or custom word count"
+            aria-label="Choose more word counts or enter a custom word count"
             aria-expanded={showCustomTarget}
-            title="More word counts / custom"
+            title="More word counts or custom word count"
             onclick={() => {
               showCustomTarget = !showCustomTarget;
               customTargetValue = String(config.wordCount ?? 200);
@@ -239,13 +254,37 @@
 
     {#if showSecondRow}
       <div class="tb-row secondary-row">
+        <div class="tb-labeled-control">
+          <span class="tb-group-label" aria-hidden="true">Content</span>
+          <label
+            class="select-wrap"
+            title={hasWeakChars
+              ? 'Choose practice content type'
+              : 'Complete a session first to unlock Weak keys'}
+          >
+            <span class="sr-only">Practice content</span>
+            <select
+              class="tb-select"
+              value={config.category}
+              aria-label="Content category"
+              onchange={handleCategoryChange}
+            >
+              {#each CONTENT_SELECT_OPTIONS as cat (cat.id)}
+                <option value={cat.id}>{cat.label}</option>
+              {/each}
+            </select>
+            <ChevronDown size={15} class="select-chevron" aria-hidden="true" />
+          </label>
+        </div>
+
         {#if showModifiers}
-          <div class="modifier-group" role="group" aria-label="Include in words">
+          <div class="modifier-group" role="group" aria-label="Add to random words">
+            <span class="tb-group-label" aria-hidden="true">Include</span>
             <button
               type="button"
               class={['mod-btn mod-punctuation', config.includePunctuation && 'selected']}
               aria-pressed={config.includePunctuation}
-              title="Include punctuation in word stream"
+              title="Add punctuation to generated random words"
               onclick={() => onUpdate({ includePunctuation: !config.includePunctuation })}
             >
               <span class="mod-icon">
@@ -258,7 +297,7 @@
               type="button"
               class={['mod-btn mod-numbers', config.includeNumbers && 'selected']}
               aria-pressed={config.includeNumbers}
-              title="Include numbers in word stream"
+              title="Add numbers to generated random words"
               onclick={() => onUpdate({ includeNumbers: !config.includeNumbers })}
             >
               <span class="mod-icon">
@@ -271,7 +310,7 @@
               type="button"
               class={['mod-btn mod-symbols', config.includeSymbols && 'selected']}
               aria-pressed={config.includeSymbols}
-              title="Include symbols in word stream"
+              title="Add symbols to generated random words"
               onclick={() => onUpdate({ includeSymbols: !config.includeSymbols })}
             >
               <span class="mod-icon">
@@ -280,29 +319,25 @@
               <span>Symbols</span>
               <span class="mod-dot" aria-hidden="true"></span>
             </button>
+            <button
+              type="button"
+              class={['mod-btn mod-capitalization', config.includeCapitalization && 'selected']}
+              aria-pressed={Boolean(config.includeCapitalization)}
+              title="Add proper nouns, acronyms, and mixed-case words to random words"
+              onclick={() => onUpdate({ includeCapitalization: !config.includeCapitalization })}
+            >
+              <span class="mod-icon">
+                <DuotoneIcon name="capitalization" size={16} />
+              </span>
+              <span>Capitalization</span>
+              <span class="mod-dot" aria-hidden="true"></span>
+            </button>
           </div>
         {/if}
 
-        <label
-          class="select-wrap"
-          title={hasWeakChars ? 'Practice content' : 'Complete a session first to unlock Weak keys'}
-        >
-          <span class="sr-only">Content category</span>
-          <select
-            class="tb-select"
-            value={config.category}
-            aria-label="Content category"
-            onchange={handleCategoryChange}
-          >
-            {#each CONTENT_SELECT_OPTIONS as cat (cat.id)}
-              <option value={cat.id}>{cat.label}</option>
-            {/each}
-          </select>
-          <ChevronDown size={15} class="select-chevron" aria-hidden="true" />
-        </label>
-
         {#if showDifficulty}
-          <div class="difficulty-slot">
+          <div class="tb-labeled-control difficulty-slot">
+            <span class="tb-group-label" aria-hidden="true">Difficulty</span>
             <SegmentedControl
               ariaLabel="Difficulty"
               value={config.difficulty}
@@ -421,12 +456,28 @@
   }
 
   .tb-group,
-  .modifier-group {
+  .modifier-group,
+  .tb-labeled-control {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.1875rem;
+    gap: 0.25rem;
+  }
+
+  .tb-labeled-control {
+    gap: 0.4375rem;
+  }
+
+  .tb-group-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    padding: 0 0.25rem 0 0.375rem;
+    user-select: none;
+    white-space: nowrap;
   }
 
   .modifier-group {
@@ -501,6 +552,12 @@
     --mod-accent: var(--accent-symbols);
     --mod-soft: var(--accent-symbols-soft);
     --mod-edge: var(--accent-symbols-edge);
+  }
+
+  .mod-capitalization {
+    --mod-accent: var(--accent-capitalization);
+    --mod-soft: var(--accent-capitalization-soft);
+    --mod-edge: var(--accent-capitalization-edge);
   }
 
   .mod-btn {
@@ -719,6 +776,10 @@
     .toolbar,
     .primary-row {
       width: 100%;
+    }
+
+    .tb-group-label {
+      display: none;
     }
 
     .tb-btn {

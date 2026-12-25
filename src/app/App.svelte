@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import CodePracticeWorkspace from '../features/code-practice/CodePracticeWorkspace.svelte';
   import InfoPage from '../features/pages/InfoPage.svelte';
   import TextPracticeWorkspace from '../features/text-practice/TextPracticeWorkspace.svelte';
   import {
@@ -14,7 +15,6 @@
   import type { AppView, PracticeMode, ResolvedTheme } from '../shared/types/app.ts';
   import AppFooter from './AppFooter.svelte';
   import AppHeader from './AppHeader.svelte';
-  import WorkspacePlaceholder from './WorkspacePlaceholder.svelte';
   import { navigateToView, resolveViewFromPath, syncDocumentTitle } from './routing.ts';
 
   let mode = $state<PracticeMode>('text');
@@ -99,7 +99,7 @@
     {#if mode === 'text'}
       <TextPracticeWorkspace />
     {:else}
-      <WorkspacePlaceholder {mode} />
+      <CodePracticeWorkspace />
     {/if}
   {:else}
     <InfoPage {view} onBack={() => handleNavigate('workspace')} />

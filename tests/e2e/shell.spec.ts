@@ -38,7 +38,7 @@ test.describe('Phase 1 application shell', () => {
 
     await codeTab.click();
     await expect(codeTab).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByRole('heading', { name: 'Code practice workspace' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Code typing practice' })).toBeVisible();
 
     await codeTab.press('ArrowLeft');
     await expect(textTab).toHaveAttribute('aria-checked', 'true');

@@ -168,7 +168,7 @@ test.describe('Phase 3 text practice', () => {
     await page.goto('/');
 
     // Open custom duration popover and configure minimum 10s timed test
-    await page.getByRole('button', { name: 'More durations or custom duration' }).click();
+    await page.getByRole('button', { name: /more durations/i }).click();
     await page.locator('#custom-target-input').fill('10');
     await page.getByRole('button', { name: 'Apply', exact: true }).click();
 
@@ -433,5 +433,80 @@ test.describe('Phase 3 text practice', () => {
 
     expect(metrics.overflow).toBe(false);
     expect(metrics.clipped).toEqual([]);
+  });
+
+  test('uses distinct Word count format and Random words content labels and hides irrelevant modifiers', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const formatGroup = page.getByRole('group', { name: 'Practice format' });
+    await expect(
+      formatGroup.getByRole('button', { name: 'Word count', exact: true })
+    ).toBeVisible();
+    await expect(formatGroup.getByRole('button', { name: 'Words', exact: true })).toHaveCount(0);
+
+    const contentSelect = page.getByLabel('Content category');
+    await expect(contentSelect.locator('option[value="words"]')).toHaveText('Random words');
+
+    // Modifiers apply to Random words and hide when switching to Sentences
+    await expect(page.getByRole('group', { name: 'Add to random words' })).toBeVisible();
+    await contentSelect.selectOption('sentences');
+    await expect(page.getByRole('group', { name: 'Add to random words' })).toHaveCount(0);
+
+    // Format Zen hides content & difficulty rows entirely
+    await formatGroup.getByRole('button', { name: 'Zen', exact: true }).click();
+    await expect(page.getByLabel('Content category')).toHaveCount(0);
+    await expect(page.getByRole('radiogroup', { name: 'Difficulty' })).toHaveCount(0);
+  });
+
+  test('supports independent Capitalization modifier, drills option, and case-sensitive errors', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const capBtn = page.getByRole('button', { name: 'Capitalization', exact: true });
+    await expect(capBtn).toHaveAttribute('aria-pressed', 'false');
+    await capBtn.click();
+    await expect(capBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(capBtn).toHaveClass(/\bselected\b/);
+
+    // Verify Capitalization drills option exists in the content dropdown
+    await page.getByLabel('Content category').selectOption('capitalization');
+    const prompt = await getPromptText(page);
+    expect(prompt).toMatch(/[A-Z]/);
+
+    // First char is uppercase: typing lowercase version must register as incorrect
+    const first = prompt[0] as string;
+    const wrongCase = /[A-Z]/.test(first) ? first.toLowerCase() : 'X';
+    const input = page.getByRole('textbox', { name: 'Typing input area' });
+    await input.focus();
+    await page.keyboard.type(wrongCase);
+    await expect(page.locator('[data-idx="0"]')).toHaveClass(/\bincorrect\b/);
+  });
+
+  test('auto-pauses eligible sessions on inactivity and resumes on first typed character', async ({
+    page,
+  }) => {
+    test.setTimeout(25_000);
+    await page.goto('/');
+
+    // Complete format on custom text is eligible for automatic 10s inactivity pause
+    await page.getByRole('button', { name: 'Complete', exact: true }).click();
+    await page.getByLabel('Content category').selectOption('custom');
+    await page.locator('#custom-practice-textarea').fill('hello');
+    await page.getByRole('button', { name: 'Start practice' }).click();
+
+    const input = page.getByRole('textbox', { name: 'Typing input area' });
+    await input.focus();
+    await page.keyboard.type('h');
+
+    // Wait just past the default 10s inactivity threshold
+    await expect(page.getByText(/Start typing to resume/i)).toBeVisible({ timeout: 13_000 });
+
+    // Resuming by typing 'e' preserves 'e' exactly once and completes cleanly
+    await page.keyboard.type('ello');
+    await expect(page.getByRole('region', { name: 'Session results' })).toBeVisible();
+    await expect(page.getByText(/paused automatically due to inactivity/i)).toBeVisible();
   });
 });

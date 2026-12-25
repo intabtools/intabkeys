@@ -62,6 +62,8 @@ export interface ScoringMetrics {
 
 export type SessionStatus = 'idle' | 'active' | 'paused' | 'completed' | 'cancelled';
 
+export type PauseReason = 'manual' | 'inactivity' | null;
+
 export type CompletionReason = 'target-reached' | 'time-limit' | 'manual' | 'cancelled' | null;
 
 export interface InputResult {
@@ -95,6 +97,9 @@ export interface SessionSnapshot {
   readonly progress: number;
   readonly remainingMs: number | null;
   readonly wasPaused: boolean;
+  readonly pauseReason: PauseReason;
+  readonly wasAutoPaused: boolean;
+  readonly wasManuallyPaused: boolean;
   readonly pausedDurationMs: number;
   readonly personalBestKey: string;
   readonly personalBestEligible: boolean;

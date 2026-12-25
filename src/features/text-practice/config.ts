@@ -1,4 +1,6 @@
 import {
+  DEFAULT_AUTO_PAUSE_ENABLED,
+  DEFAULT_AUTO_PAUSE_SECONDS,
   DEFAULT_TEXT_BEHAVIOR,
   DURATION_PRESETS_SECONDS,
   MAX_DURATION_SECONDS,
@@ -28,20 +30,21 @@ export interface DifficultyOption {
 }
 
 export const TEXT_CATEGORY_OPTIONS: readonly CategoryOption[] = [
-  { id: 'words', label: 'Words' },
+  { id: 'words', label: 'Random words' },
   { id: 'sentences', label: 'Sentences' },
   { id: 'paragraphs', label: 'Paragraphs' },
   { id: 'quotes', label: 'Quotes' },
-  { id: 'numbers', label: 'Numbers' },
-  { id: 'punctuation', label: 'Punctuation' },
-  { id: 'symbols', label: 'Symbols' },
+  { id: 'numbers', label: 'Number drills' },
+  { id: 'punctuation', label: 'Punctuation drills' },
+  { id: 'symbols', label: 'Symbol drills' },
+  { id: 'capitalization', label: 'Capitalization drills' },
   { id: 'weak-keys', label: 'Weak keys' },
-  { id: 'custom', label: 'Custom' },
+  { id: 'custom', label: 'Custom text' },
 ];
 
 export const TEXT_FORMAT_OPTIONS: readonly FormatOption[] = [
   { id: 'time', label: 'Time' },
-  { id: 'words', label: 'Words' },
+  { id: 'words', label: 'Word count' },
   { id: 'completion', label: 'Complete' },
   { id: 'zen', label: 'Zen' },
   { id: 'exam', label: 'Exam' },
@@ -67,7 +70,12 @@ export const DEFAULT_TEXT_CONFIG: TextPracticeConfig = {
   includeNumbers: false,
   includePunctuation: false,
   includeSymbols: false,
-  behavior: { ...DEFAULT_TEXT_BEHAVIOR },
+  includeCapitalization: false,
+  behavior: {
+    ...DEFAULT_TEXT_BEHAVIOR,
+    autoPauseEnabled: DEFAULT_AUTO_PAUSE_ENABLED,
+    autoPauseSeconds: DEFAULT_AUTO_PAUSE_SECONDS,
+  },
 };
 
 export function formatSupportsDuration(format: TextTestFormat): boolean {
@@ -124,6 +132,7 @@ export function normalizeConfigForChange(
     next.includeNumbers = false;
     next.includePunctuation = false;
     next.includeSymbols = false;
+    next.includeCapitalization = false;
   }
 
   // Quotes, custom text, and exam passages use fixed prose formats when appropriate

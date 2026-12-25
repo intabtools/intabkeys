@@ -14,6 +14,7 @@ export type {
   CharacterState,
   CompletionReason,
   InputResult,
+  PauseReason,
   ScoringCounters,
   ScoringMetrics,
   SessionSnapshot,

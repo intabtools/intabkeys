@@ -286,7 +286,9 @@
     </div>
 
     {#if isPaused}
-      <span class="status-cue">Paused</span>
+      <span class="status-cue" role="status">
+        {snapshot.pauseReason === 'inactivity' ? 'Paused · Start typing to resume' : 'Paused'}
+      </span>
     {:else if !isFocused}
       <button type="button" class="status-cue action" onclick={focusInput}>
         Click text to focus

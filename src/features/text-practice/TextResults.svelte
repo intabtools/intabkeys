@@ -76,7 +76,15 @@
     {#if metrics.isTooShort}
       <p class="result-note">Session was too short for a representative score.</p>
     {/if}
-    {#if snapshot.wasPaused}
+    {#if snapshot.wasAutoPaused && snapshot.wasManuallyPaused}
+      <p class="result-note">
+        Session was paused manually and for inactivity; results reflect active typing time only.
+      </p>
+    {:else if snapshot.wasAutoPaused}
+      <p class="result-note">
+        Session paused automatically due to inactivity; results reflect active typing time only.
+      </p>
+    {:else if snapshot.wasPaused}
       <p class="result-note">Session was paused; results reflect active typing time only.</p>
     {/if}
   {/if}

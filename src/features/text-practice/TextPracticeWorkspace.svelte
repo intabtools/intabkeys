@@ -82,6 +82,7 @@
       includeNumbers: cfg.includeNumbers,
       includePunctuation: cfg.includePunctuation,
       includeSymbols: cfg.includeSymbols,
+      includeCapitalization: cfg.includeCapitalization,
       customText: custom,
       weakChars: weak,
       seed,

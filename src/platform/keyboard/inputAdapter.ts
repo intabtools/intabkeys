@@ -11,6 +11,11 @@ export interface InputAdapterCallbacks {
   readonly onFocusChange?: (focused: boolean) => void;
 }
 
+export interface InputAdapterOptions {
+  /** Consume unmodified Tab presses for code indentation. Shift+Tab stays free for focus exit. */
+  readonly consumeTab?: boolean;
+}
+
 export interface BrowserInputAdapter {
   attach(element: HTMLTextAreaElement): () => void;
   setSessionId(sessionId: number): void;
@@ -24,8 +29,10 @@ export interface BrowserInputAdapter {
  */
 export function createBrowserInputAdapter(
   getEngine: () => TypingSessionEngine,
-  callbacks: InputAdapterCallbacks
+  callbacks: InputAdapterCallbacks,
+  options: InputAdapterOptions = {}
 ): BrowserInputAdapter {
+  const consumeTab = Boolean(options.consumeTab);
   let element: HTMLTextAreaElement | null = null;
   let composing = false;
   let compositionSessionId: number | null = null;
@@ -61,6 +68,12 @@ export function createBrowserInputAdapter(
     callbacks.onUpdate();
   }
 
+  function dispatchTab(): void {
+    if (!isCurrentSession()) return;
+    getEngine().processTab();
+    callbacks.onUpdate();
+  }
+
   function handleKeyDown(event: KeyboardEvent): void {
     if (composing || event.isComposing || event.keyCode === 229) {
       return;
@@ -85,8 +98,15 @@ export function createBrowserInputAdapter(
         markInputHandled();
         dispatchText('\n');
         return;
+      case 'Tab':
+        if (consumeTab && !event.shiftKey) {
+          event.preventDefault();
+          markInputHandled();
+          dispatchTab();
+        }
+        return;
       default:
-        // Leave printable keys to beforeinput/input/IME handlers and Tab to focus navigation.
+        // Leave printable keys to beforeinput/input/IME handlers.
         return;
     }
   }

@@ -15,7 +15,7 @@ The application uses a standard `16px` root font size with fluid typing typograp
 - **Header height:** `4rem` (`64px`) on desktop, aligned with the main container (`--container-max: 78rem`, matching `--stage-max: 78rem`).
 - **Control heights:** `--control-height: 2.375rem` (`38px`) default, `--control-height-sm: 2.125rem` (`34px`) compact, `--touch-target: 2.75rem` (`44px`) on mobile viewports.
 - **Brand mark and wordmark:** `30px` keyboard icon paired with `1.25rem` wordmark (**InTab** weight 700, _Keys_ weight 400 muted).
-- **Typing typography:** `--text-typing: clamp(1.5rem, 2.5vw, 2.25rem)` (around `36px` at `1440px` desktop) and `--text-typing-code: clamp(0.95rem, 1.35vw, 1.15rem)`.
+- **Typing typography:** `--text-typing: clamp(1.5rem, 2.5vw, 2.25rem)` (around `36px` at `1440px` desktop) and `--text-typing-code: clamp(1rem, 1.35vw, 1.21875rem)` (around `19.5px` on desktop).
 
 ## Colors, surface planes, and depth
 
@@ -29,6 +29,7 @@ Defined in `src/styles/tokens.css` and `src/styles/themes.css`:
   - Punctuation modifier: amber (`--accent-punctuation`, `#B45309` light / `#FBBF24` dark).
   - Numbers modifier: sky blue (`--accent-numbers`, `#0369A1` light / `#38BDF8` dark).
   - Symbols modifier: rose (`--accent-symbols`, `#BE185D` light / `#F472B6` dark).
+  - Capitalization modifier: indigo (`--accent-capitalization`, `#4338CA` light / `#818CF8` dark), using the duotone `Aa` icon.
   - Progressive difficulty: green (`Easy`), blue (`Medium`), amber (`Hard`), and red (`Expert`) via `--accent-diff-*` tokens.
 - **Static tactile lighting and elevation:** `--material-light`, `--material-shade`, `--material-skin`, `--accent-edge`, `--rim-highlight`, `--tonal-shadow` (soft filled controls), `--well-shadow` (recessed tracks and inputs), `--control-shadow` (elevated thumbs and hovered controls), `--action-shadow` (primary actions), `--shelf-shadow` (results frame), and `--surface-shadow` (popovers and dialogs).
 - **Selective translucency:** `backdrop-filter` applies only to the sticky header, popovers, and modal backdrops when `prefers-reduced-transparency: no-preference` and `forced-colors: none`. Blanket opacity is never applied to readable toolbar labels; instead, `.toolbar-wrap.active-session` softens only container chrome via `--surface-toolbar-quiet` and `--border-quiet`.

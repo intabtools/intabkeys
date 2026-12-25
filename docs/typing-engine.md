@@ -25,8 +25,10 @@ idle ──(first accepted input)──▶ active ──(complete / timer / targ
 
 - **Start trigger:** Transitions from `idle` to `active` only on the first accepted character input (never on focus, modifiers, navigation, Backspace, or incomplete IME composition).
 - **Pause policy:**
-  - `time` and `exam` formats set `allowPause = false` so timed and exam-style tests cannot be silently paused into misleading results.
-  - `words`, `exercises`, `lines`, `completion`, and `zen` formats allow explicit `pause()` / `resume()`, setting `wasPaused: true` on the snapshot.
+  - `time` and `exam` formats set `allowPause = false` so timed and exam-style tests cannot be silently paused (manually or automatically) into misleading results.
+  - `words`, `exercises`, `lines`, `completion`, and `zen` formats allow explicit `pause()` / `resume()` and default to automatic inactivity pause after `10s` (`autoPauseSeconds` supports `5 | 10 | 15 | 30 | 60`, configurable via `autoPauseEnabled`).
+  - Automatic pause freezes the timer at the exact threshold boundary (`lastInputAtMs + autoPauseMs`) so the pre-pause wait counts normally while subsequent idle/background time is excluded. Typing resumes automatically without dropping or duplicating the first resumed character.
+  - Snapshots distinguish `pauseReason` (`'manual' | 'inactivity' | null`), `wasAutoPaused`, and `wasManuallyPaused`, and keep `personalBestEligible: false` whenever `wasPaused` is `true`.
 - **Duplicate completion prevention:** Once `status` becomes `'completed'` or `'cancelled'`, subsequent input, `tick()`, `complete()`, and `cancel()` calls become no-ops and return the terminal snapshot.
 - **Restart:** Resets all buffers, counters, extras, timing, and status to `'idle'` with a strictly incrementing `sessionId`.
 

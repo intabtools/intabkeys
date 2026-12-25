@@ -8,6 +8,7 @@ export type TextCategory =
   | 'numbers'
   | 'punctuation'
   | 'symbols'
+  | 'capitalization'
   | 'weak-keys'
   | 'custom';
 
@@ -34,6 +35,7 @@ export interface TextGenerationRequest {
   readonly includeNumbers: boolean;
   readonly includePunctuation: boolean;
   readonly includeSymbols: boolean;
+  readonly includeCapitalization?: boolean;
   readonly customText?: string;
   readonly weakChars?: readonly string[];
   readonly seed?: number;

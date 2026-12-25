@@ -87,6 +87,42 @@ export const ENGLISH_SENTENCES: readonly TextItem[] = [
     text: 'Lexicographical sorting, Unicode canonical equivalence, and grapheme segmentation prevent subtle off-by-one discrepancies during multilingual text processing.',
     attribution: ORIGINAL,
   },
+  {
+    id: 'en-s-15',
+    difficulty: 'easy',
+    text: 'Place both hands lightly on the desk and take a slow breath before starting the next round.',
+    attribution: ORIGINAL,
+  },
+  {
+    id: 'en-s-16',
+    difficulty: 'easy',
+    text: 'Clear labels make every button easier to understand the very first time you open a page.',
+    attribution: ORIGINAL,
+  },
+  {
+    id: 'en-s-17',
+    difficulty: 'normal',
+    text: 'Reading slightly ahead of your fingers helps you keep a smooth tempo across longer phrases.',
+    attribution: ORIGINAL,
+  },
+  {
+    id: 'en-s-18',
+    difficulty: 'normal',
+    text: 'A short walk between study blocks often brings better focus than staring at the same screen.',
+    attribution: ORIGINAL,
+  },
+  {
+    id: 'en-s-19',
+    difficulty: 'hard',
+    text: 'Consistent spacing, predictable feedback, and honest metrics let learners diagnose hesitation without guessing.',
+    attribution: ORIGINAL,
+  },
+  {
+    id: 'en-s-20',
+    difficulty: 'expert',
+    text: 'Deterministic state machines simplify regression testing because identical inputs reliably reproduce identical transitions across every environment.',
+    attribution: ORIGINAL,
+  },
 ];
 
 export const ENGLISH_PARAGRAPHS: readonly TextItem[] = [
@@ -124,6 +160,18 @@ export const ENGLISH_PARAGRAPHS: readonly TextItem[] = [
     id: 'en-p-06',
     difficulty: 'expert',
     text: 'Measuring typing performance accurately involves more than dividing character counts by elapsed clock time. Grapheme clusters, canonically equivalent accented characters, corrected mistakes, and accidental pauses all influence whether a score reflects genuine fluency. Distinguishing manual keystrokes from assisted input ensures that comparisons remain trustworthy across practice sessions and configuration presets.',
+    attribution: ORIGINAL,
+  },
+  {
+    id: 'en-p-07',
+    difficulty: 'normal',
+    text: 'Good lighting and a comfortable chair matter more than most people expect during long typing sessions. Adjusting your screen height so your neck stays neutral reduces fatigue and keeps your eyes steady on the line ahead. Small practical changes add up quietly over weeks of daily work.',
+    attribution: ORIGINAL,
+  },
+  {
+    id: 'en-p-08',
+    difficulty: 'hard',
+    text: 'Building reliable software requires balancing immediate utility against long-term clarity. Every extra option added to a toolbar competes for attention, so strong interfaces hide irrelevant controls until the user actually needs them. Clear defaults let people begin working immediately while advanced configuration stays close at hand.',
     attribution: ORIGINAL,
   },
 ];

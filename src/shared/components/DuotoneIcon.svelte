@@ -5,6 +5,7 @@
     | 'punctuation'
     | 'numbers'
     | 'symbols'
+    | 'capitalization'
     | 'restart'
     | 'sliders'
     | 'privacy'
@@ -107,6 +108,19 @@
     />
     <circle cx="12" cy="12" r="3.5" />
     <path d="M15.5 8.5v5a2 2 0 0 0 4 0V12a7.5 7.5 0 1 0-3 6" />
+  {:else if name === 'capitalization'}
+    <rect
+      x="2.5"
+      y="4.5"
+      width="19"
+      height="15"
+      rx="3"
+      fill="currentColor"
+      fill-opacity="var(--icon-duotone-opacity)"
+      stroke="none"
+    />
+    <path d="M5.5 16.5 8.5 8l3 8.5M6.6 13.8h3.8" />
+    <path d="M17.5 16.5v-4.2a2 2 0 0 0-3.8-.8M17.5 14a2.2 2.2 0 1 0-1.9 2.5" />
   {:else if name === 'restart'}
     <circle
       cx="12"

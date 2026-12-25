@@ -13,12 +13,14 @@ import type {
   CharacterState,
   CompletionReason,
   InputResult,
+  PauseReason,
   ScoringCounters,
   SessionSnapshot,
   SessionStatus,
   TargetGrapheme,
 } from '../typing/types.ts';
 import {
+  getAutoPauseThresholdMs,
   getPersonalBestKey,
   getTimeLimitMs,
   isPauseAllowed,
@@ -52,13 +54,19 @@ export class TypingSessionEngine {
   private readonly config: PracticeConfig;
   private readonly personalBestKey: string;
   private readonly timeLimitMs: number | null;
+  private readonly autoPauseMs: number | null;
   private readonly pausePermitted: boolean;
+  private readonly clock: MonotonicClock;
   private readonly timer: SessionTimer;
   private readonly target: ParsedTarget;
   private readonly freeZen: boolean;
 
   private sessionId = 1;
   private status: SessionStatus = 'idle';
+  private pauseReason: PauseReason = null;
+  private wasAutoPaused = false;
+  private wasManuallyPaused = false;
+  private lastInputAtMs: number | null = null;
   private completionReason: CompletionReason = null;
   private frozenSnapshot: SessionSnapshot | null = null;
 
@@ -94,7 +102,9 @@ export class TypingSessionEngine {
     this.config = validation.value;
     this.personalBestKey = getPersonalBestKey(this.config);
     this.timeLimitMs = getTimeLimitMs(this.config);
+    this.autoPauseMs = getAutoPauseThresholdMs(this.config);
     this.pausePermitted = isPauseAllowed(this.config.format);
+    this.clock = options.clock;
     this.timer = new SessionTimer(options.clock);
 
     this.target = parseTargetText(options.targetText);
@@ -109,6 +119,10 @@ export class TypingSessionEngine {
 
   private resetBuffers(): void {
     this.status = 'idle';
+    this.pauseReason = null;
+    this.wasAutoPaused = false;
+    this.wasManuallyPaused = false;
+    this.lastInputAtMs = null;
     this.completionReason = null;
     this.frozenSnapshot = null;
     this.caretIndex = 0;
@@ -208,6 +222,9 @@ export class TypingSessionEngine {
     if (this.status === 'active' && this.hasExceededTimeLimit()) {
       return this.finalize('completed', 'time-limit');
     }
+    if (this.status === 'active') {
+      this.maybeAutoPause();
+    }
     return this.buildSnapshot();
   }
 
@@ -223,6 +240,8 @@ export class TypingSessionEngine {
     }
     this.timer.pause();
     this.status = 'paused';
+    this.pauseReason = 'manual';
+    this.wasManuallyPaused = true;
     return { accepted: true, snapshot: this.buildSnapshot() };
   }
 
@@ -235,6 +254,8 @@ export class TypingSessionEngine {
     }
     this.timer.resume();
     this.status = 'active';
+    this.pauseReason = null;
+    this.lastInputAtMs = this.clock.now();
     return { accepted: true, snapshot: this.buildSnapshot() };
   }
 
@@ -269,6 +290,7 @@ export class TypingSessionEngine {
     if (this.isTerminal()) {
       return this.rejected('session-finished');
     }
+    this.prepareForTypingInput();
     if (this.status === 'paused') {
       return this.rejected('session-paused');
     }
@@ -283,6 +305,7 @@ export class TypingSessionEngine {
     }
 
     this.ensureStarted();
+    this.lastInputAtMs = this.clock.now();
 
     let processedCount = 0;
     let lastRejection: InputResult['reason'] | undefined;
@@ -327,6 +350,7 @@ export class TypingSessionEngine {
     if (this.isTerminal()) {
       return this.rejected('session-finished');
     }
+    this.prepareForTypingInput();
     if (this.status === 'paused') {
       return this.rejected('session-paused');
     }
@@ -342,6 +366,7 @@ export class TypingSessionEngine {
 
     if (this.freeZen) {
       this.ensureStarted();
+      this.lastInputAtMs = this.clock.now();
       const text = tabBehavior === 'spaces-2' ? '  ' : tabBehavior === 'spaces-4' ? '    ' : '\t';
       this.applyFreeZenTab(text);
       return { accepted: true, processedCount: text.length, snapshot: this.getSnapshot() };
@@ -363,6 +388,7 @@ export class TypingSessionEngine {
     }
 
     this.ensureStarted();
+    this.lastInputAtMs = this.clock.now();
     // Single key press: first matching space is counted as 1 manual attempt; remainder are assisted.
     this.applyTargetGrapheme(' ');
     let assisted = 0;
@@ -429,6 +455,7 @@ export class TypingSessionEngine {
     if (this.isTerminal()) {
       return this.rejected('session-finished');
     }
+    this.prepareForTypingInput();
     if (this.status === 'paused') {
       return this.rejected('session-paused');
     }
@@ -438,6 +465,9 @@ export class TypingSessionEngine {
     }
     if (this.config.behavior.backspaceMode === 'disabled') {
       return this.rejected('backspace-disabled');
+    }
+    if (this.status === 'active') {
+      this.lastInputAtMs = this.clock.now();
     }
 
     if (this.freeZen) {
@@ -647,7 +677,35 @@ export class TypingSessionEngine {
   private ensureStarted(): void {
     if (this.status === 'idle') {
       this.timer.start();
+      this.lastInputAtMs = this.clock.now();
       this.status = 'active';
+    }
+  }
+
+  private maybeAutoPause(): void {
+    if (this.status !== 'active' || this.autoPauseMs === null || this.lastInputAtMs === null) {
+      return;
+    }
+    const now = this.clock.now();
+    if (now - this.lastInputAtMs >= this.autoPauseMs) {
+      // Pause precisely at the threshold boundary so the pre-pause wait counts normally
+      // while subsequent idle/background time is excluded from active typing duration.
+      this.timer.pause(this.lastInputAtMs + this.autoPauseMs);
+      this.status = 'paused';
+      this.pauseReason = 'inactivity';
+      this.wasAutoPaused = true;
+    }
+  }
+
+  private prepareForTypingInput(): void {
+    if (this.status === 'active') {
+      this.maybeAutoPause();
+    }
+    if (this.status === 'paused' && this.pauseReason === 'inactivity') {
+      this.timer.resume();
+      this.status = 'active';
+      this.pauseReason = null;
+      this.lastInputAtMs = this.clock.now();
     }
   }
 
@@ -726,6 +784,9 @@ export class TypingSessionEngine {
       progress,
       remainingMs,
       wasPaused: this.timer.wasPaused,
+      pauseReason: this.pauseReason,
+      wasAutoPaused: this.wasAutoPaused,
+      wasManuallyPaused: this.wasManuallyPaused,
       pausedDurationMs: this.timer.pausedDurationMs,
       personalBestKey: this.personalBestKey,
       personalBestEligible: isPersonalBestEligible(this.config, {
