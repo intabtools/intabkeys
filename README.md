@@ -6,9 +6,16 @@ Free, open-source, privacy-first typing and programming practice that runs entir
 - **Website:** https://keys.intabtools.in
 - **License:** MIT
 
-## Status
+## Overview
 
-Currently at **Phase 4 (Code Practice)**. The project scaffold, InTab Tools design tokens, teal keyboard brand mark, responsive shell, framework-independent typing engine, local English text workspace (with independent `Capitalization` modifier and all 32 ASCII punctuation/symbol characters), and lazy-loaded local code practice workspace (18 languages, 180 curated exercises covering 32/32 programming symbols, 5-family deterministic procedural generator, Mixed mode, Symbols drills, lazy `highlight.js` highlighting, and repetition prevention) are in place. Persistent history and offline service-worker caching are planned for later phases; see [docs/roadmap.md](docs/roadmap.md).
+InTab Keys runs entirely in the browser with no backend required. It currently includes:
+
+- A framework-independent typing engine with exact timing, IME and Unicode grapheme handling, and automatic inactivity pause for eligible formats.
+- English **Text** practice across timed, word-count, sentence, paragraph, quote, exam, custom text, and Zen formats, with independent `Punctuation`, `Numbers`, `Symbols`, and `Capitalization` modifiers.
+- **Code** practice across 18 languages (180 curated exercises covering all 32 printable ASCII punctuation and symbol characters), lazy-loaded local `highlight.js` syntax highlighting, a deterministic 5-family procedural generator, Mixed mode, Symbols drills, and repetition prevention.
+- Light and dark themes following the device color scheme by default, with a session-scoped manual toggle.
+
+Persistent local history, settings storage, and offline service-worker caching are not yet implemented.
 
 ## Requirements
 
@@ -35,11 +42,11 @@ npm run test:e2e
 
 ## Documentation
 
-- [Engineering instructions](AGENTS.md)
+- [Architecture and typing engine](docs/architecture.md)
+- [Scoring definitions](docs/scoring.md)
+- [Design system](docs/design-system.md)
 - [Contributing guide](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
-- [Design system](docs/design-system.md)
-- [Roadmap & status](docs/roadmap.md)
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Privacy

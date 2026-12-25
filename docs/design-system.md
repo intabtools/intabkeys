@@ -39,14 +39,14 @@ Defined in `src/styles/tokens.css` and `src/styles/themes.css`:
 
 ## Brand mark
 
-`public/icons/favicon.svg` and `src/shared/components/BrandMark.svelte` use the InTab Tools rounded-square frame (`rx="230"` on a `1024x1024` viewBox) in `#087F75`, with a flat white keyboard silhouette containing rounded teal keys, a pastel mint (`#99E4D7`) highlighted top-right key, and a pastel mint spacebar. Zero gradients, shadows, or 3D effects. Final PNG/maskable PWA icon exports remain scheduled for Phase 6.
+`public/icons/favicon.svg` and `src/shared/components/BrandMark.svelte` use the InTab Tools rounded-square frame (`rx="230"` on a `1024x1024` viewBox) in `#087F75`, with a flat white keyboard silhouette containing rounded teal keys, a pastel mint (`#99E4D7`) highlighted top-right key, and a pastel mint spacebar. Zero gradients, shadows, or 3D effects. Final PNG/maskable PWA icon exports are planned for the offline/PWA release.
 
 ## Duotone iconography
 
 `src/shared/components/DuotoneIcon.svelte` provides compact, reusable duotone SVG icons (`viewBox="0 0 24 24"`, `--icon-stroke: 1.8`, `--icon-duotone-opacity: 0.25`) using `currentColor` for automatic theme adaptation and functional accent coloring.
 
 - Primary outlines use full stroke opacity while secondary backing shapes use `fill-opacity="var(--icon-duotone-opacity)"`.
-- Used selectively for recognition: practice modes (`text`, `code`), word modifiers (`punctuation`, `numbers`, `symbols`), privacy indicator, light/dark theme toggle (`theme-light`, `theme-dark`), custom target sliders, restart, pause/play, edit, next, and check.
+- Used selectively for recognition: practice modes (`text`, `code`), word modifiers (`punctuation`, `numbers`, `symbols`, `capitalization`), privacy indicator, light/dark theme toggle (`theme-light`, `theme-dark`), custom target sliders, restart, pause/play, edit, next, and check.
 - Text-only presets (durations, word counts, difficulty levels) stay free of decorative icons. Small structural indicators such as dropdown chevrons use simple monochrome strokes.
 - Decorative SVGs carry `aria-hidden="true"` and `focusable="false"`.
 
@@ -65,7 +65,7 @@ Defined in `src/styles/tokens.css` and `src/styles/themes.css`:
 
 ## Typography
 
-Phase 3 uses local system UI (`--font-sans`) and monospace (`--font-mono`) stacks with zero external requests. Numeric readouts use `.tabular-nums`. Appropriately licensed local fonts (such as Liberation Sans/Mono) can be evaluated during later phases.
+The application uses local system UI (`--font-sans`) and monospace (`--font-mono`) stacks with zero external requests. Numeric readouts use `.tabular-nums`. Appropriately licensed local fonts (such as Liberation Sans/Mono) can be evaluated later.
 
 ## Motion tokens
 

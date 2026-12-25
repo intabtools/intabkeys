@@ -59,7 +59,7 @@ Store full floating-point values in snapshots and storage. Use `roundForDisplay(
 Two results are comparable only when their canonical `getPersonalBestKey(config)` matches identically across:
 
 - `mode`, `language`, `category`, `format`, target (`durationSeconds` / `wordCount` / `exerciseCount` / `lineCount`), `difficulty`
-- Text modifiers (`includeNumbers`, `includePunctuation`, `includeSymbols`)
+- Text modifiers (`includeNumbers`, `includePunctuation`, `includeSymbols`, `includeCapitalization`)
 - Behavior rules (`errorBehavior`, `backspaceMode`, `tabBehavior`, `autoIndent`)
 
 Sessions are ineligible for personal bests (`isPersonalBestEligible`) when:

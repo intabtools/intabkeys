@@ -48,7 +48,7 @@ npm run dev
 | `deps:`    | Dependency additions or updates                                  |
 | `ci:`      | GitHub Actions workflows                                         |
 | `test:`    | Automated tests and fixtures                                     |
-| `docs:`    | README, guides, AGENTS, security, notices                        |
+| `docs:`    | README, guides, architecture, security, notices                  |
 | `logo:`    | Brand mark, favicon, manifest icons                              |
 | `release:` | Version bumps and changelogs                                     |
 

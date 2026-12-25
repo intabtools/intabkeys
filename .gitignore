@@ -156,32 +156,12 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# AI assistant local artifacts
-/.agent/
-/.agents/
-/.antigravity/
-/.gemini/
-/.claude/
-/.codex/
-/.cursor/
-/.windsurf/
-/.aider*
-/.opencode/
-/.kiro/
-
-# Local AI instructions and configurations
-/AGENTS.local.md
-/CLAUDE.local.md
-/GEMINI.local.md
-/.mcp.json
-
 # Temporary development artifacts
 /scratch/
 /artifacts/
 /tmp/
 /temp/
 /debug/
-/handoff/
 
 # Generated test output
 /playwright-report/
