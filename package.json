@@ -1,0 +1,50 @@
+{
+  "name": "intabkeys",
+  "version": "0.1.0",
+  "description": "Free, open-source, privacy-first typing and coding practice that runs on your device.",
+  "homepage": "https://keys.intabtools.in",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/intabtools/intabkeys.git"
+  },
+  "bugs": {
+    "url": "https://github.com/intabtools/intabkeys/issues"
+  },
+  "license": "MIT",
+  "author": "InTab Tools <intabtools@gmail.com>",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.app.json --fail-on-warnings && tsc -p tsconfig.node.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@lucide/svelte": "^1.96.0",
+    "@playwright/test": "1.65.1",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^22.15.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^17.12.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

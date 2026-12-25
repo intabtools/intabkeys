@@ -1,0 +1,117 @@
+/* Light and dark themes matching InTab Tools visual identity. */
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --header: #e2e7fa;
+  --background: #f2f4fa;
+  --surface: #ffffff;
+  --surface-2: #e7eaf5;
+  --surface-hover: #dfe3f0;
+  --surface-active: #d3d8e8;
+
+  /* Text and lines */
+  --text: #0e1330;
+  --text-muted: #555c7a;
+  --text-subtle: #68708f;
+  --border: #d9ddec;
+  --border-strong: #c0c6dc;
+
+  /* Accent and primary controls */
+  --accent: #0b2ea8;
+  --accent-hover: #09268c;
+  --button: #0b2ea8;
+  --button-text: #ffffff;
+  --accent-soft: #e4e9ff;
+  --focus-ring: #0b2ea8;
+
+  /* Semantic feedback */
+  --success: #16794a;
+  --success-soft: #ddf3e6;
+  --danger: #c6282e;
+  --danger-soft: #fde7e9;
+  --warning: #8f6b00;
+  --warning-soft: #fff4ce;
+  --info: #0b2ea8;
+  --info-soft: #e4e9ff;
+
+  /* Typing surface tokens (used in Phase 3+ typing workspace) */
+  --char-untyped: #727a99;
+  --char-correct: #0e1330;
+  --char-incorrect: #c6282e;
+  --char-incorrect-bg: #fde7e9;
+  --char-corrected: #8f6b00;
+  --caret-color: #0b2ea8;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(10, 15, 40, 0.06);
+  --shadow-md: 0 8px 24px rgba(10, 20, 60, 0.12);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --header: #141826;
+  --background: #0c0e18;
+  --surface: #141824;
+  --surface-2: #1c2132;
+  --surface-hover: #23293d;
+  --surface-active: #2c334d;
+
+  /* Text and lines */
+  --text: #eef1fa;
+  --text-muted: #9ba4c2;
+  --text-subtle: #828cad;
+  --border: #2b3349;
+  --border-strong: #3c4663;
+
+  /* Accent and primary controls */
+  --accent: #aab8ff;
+  --accent-hover: #c2cdff;
+  --button: #4f63f0;
+  --button-text: #ffffff;
+  --accent-soft: rgba(170, 184, 255, 0.14);
+  --focus-ring: #aab8ff;
+
+  /* Semantic feedback */
+  --success: #6fd3a0;
+  --success-soft: rgba(63, 185, 120, 0.16);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --info: #aab8ff;
+  --info-soft: rgba(170, 184, 255, 0.14);
+
+  /* Typing surface tokens */
+  --char-untyped: #6d7696;
+  --char-correct: #eef1fa;
+  --char-incorrect: #f87171;
+  --char-incorrect-bg: rgba(248, 113, 113, 0.16);
+  --char-corrected: #fbbf24;
+  --caret-color: #aab8ff;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.48);
+}
+
+/* Reduced motion preference: disable decorative motion while keeping state changes clear */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+:root[data-reduced-motion='on'] {
+  --duration-instant: 0ms;
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+  --duration-slow: 0ms;
+}

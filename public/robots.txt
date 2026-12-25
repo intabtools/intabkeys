@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://keys.intabtools.in/sitemap.xml
