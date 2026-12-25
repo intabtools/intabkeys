@@ -1,102 +1,110 @@
-/* Light and dark themes matching InTab Tools visual identity. */
+/* Light and dark themes built around InTab Keys' teal brand palette. */
 
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
 
+  /* Brand */
+  --brand: #087f75;
+  --brand-accent: #99e4d7;
+
   /* Surfaces */
-  --header: #e2e7fa;
-  --background: #f2f4fa;
+  --header: #e1efed;
+  --background: #f2f7f6;
   --surface: #ffffff;
-  --surface-2: #e7eaf5;
-  --surface-hover: #dfe3f0;
-  --surface-active: #d3d8e8;
+  --surface-2: #e5eeec;
+  --surface-hover: #dae6e4;
+  --surface-active: #ccdcd9;
 
   /* Text and lines */
-  --text: #0e1330;
-  --text-muted: #555c7a;
-  --text-subtle: #68708f;
-  --border: #d9ddec;
-  --border-strong: #c0c6dc;
+  --text: #0c2020;
+  --text-muted: #445b5a;
+  --text-subtle: #556d6b;
+  --border: #d0dfdd;
+  --border-strong: #b3c9c6;
 
-  /* Accent and primary controls */
-  --accent: #0b2ea8;
-  --accent-hover: #09268c;
-  --button: #0b2ea8;
+  /* Accent and primary controls (slightly deeper ink on tinted soft fills for AA contrast) */
+  --accent: #066b62;
+  --accent-hover: #05554e;
+  --button: #087f75;
   --button-text: #ffffff;
-  --accent-soft: #e4e9ff;
-  --focus-ring: #0b2ea8;
+  --accent-soft: #e0f3f0;
+  --focus-ring: #087f75;
 
-  /* Semantic feedback */
+  /* Semantic feedback (distinct from brand teal) */
   --success: #16794a;
-  --success-soft: #ddf3e6;
+  --success-soft: #dcf3e6;
   --danger: #c6282e;
-  --danger-soft: #fde7e9;
-  --warning: #8f6b00;
-  --warning-soft: #fff4ce;
-  --info: #0b2ea8;
-  --info-soft: #e4e9ff;
+  --danger-soft: #fde8e9;
+  --warning: #8f6500;
+  --warning-soft: #fff3cf;
+  --info: #1c5fa8;
+  --info-soft: #e3effb;
 
-  /* Typing surface tokens (used in Phase 3+ typing workspace) */
-  --char-untyped: #727a99;
-  --char-correct: #0e1330;
+  /* Typing surface tokens */
+  --char-untyped: #617977;
+  --char-correct: #0c2020;
   --char-incorrect: #c6282e;
-  --char-incorrect-bg: #fde7e9;
-  --char-corrected: #8f6b00;
-  --caret-color: #0b2ea8;
+  --char-incorrect-bg: #fde8e9;
+  --char-corrected: #8f6500;
+  --caret-color: #087f75;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(10, 15, 40, 0.06);
-  --shadow-md: 0 8px 24px rgba(10, 20, 60, 0.12);
+  --shadow-sm: 0 1px 2px rgba(8, 32, 32, 0.06);
+  --shadow-md: 0 8px 24px rgba(8, 32, 32, 0.12);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
+  /* Brand */
+  --brand: #087f75;
+  --brand-accent: #99e4d7;
+
   /* Surfaces */
-  --header: #141826;
-  --background: #0c0e18;
-  --surface: #141824;
-  --surface-2: #1c2132;
-  --surface-hover: #23293d;
-  --surface-active: #2c334d;
+  --header: #101a1a;
+  --background: #0b1212;
+  --surface: #121b1b;
+  --surface-2: #192626;
+  --surface-hover: #213232;
+  --surface-active: #2a3f3e;
 
   /* Text and lines */
-  --text: #eef1fa;
-  --text-muted: #9ba4c2;
-  --text-subtle: #828cad;
-  --border: #2b3349;
-  --border-strong: #3c4663;
+  --text: #ebf4f3;
+  --text-muted: #96b0ad;
+  --text-subtle: #7c9895;
+  --border: #243636;
+  --border-strong: #354d4d;
 
   /* Accent and primary controls */
-  --accent: #aab8ff;
-  --accent-hover: #c2cdff;
-  --button: #4f63f0;
+  --accent: #99e4d7;
+  --accent-hover: #b8efe5;
+  --button: #087f75;
   --button-text: #ffffff;
-  --accent-soft: rgba(170, 184, 255, 0.14);
-  --focus-ring: #aab8ff;
+  --accent-soft: rgba(153, 228, 215, 0.14);
+  --focus-ring: #99e4d7;
 
   /* Semantic feedback */
-  --success: #6fd3a0;
-  --success-soft: rgba(63, 185, 120, 0.16);
+  --success: #6fd39f;
+  --success-soft: rgba(111, 211, 159, 0.16);
   --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.16);
+  --danger-soft: rgba(248, 113, 113, 0.18);
   --warning: #fbbf24;
   --warning-soft: rgba(251, 191, 36, 0.16);
-  --info: #aab8ff;
-  --info-soft: rgba(170, 184, 255, 0.14);
+  --info: #7cc0ff;
+  --info-soft: rgba(124, 192, 255, 0.16);
 
   /* Typing surface tokens */
-  --char-untyped: #6d7696;
-  --char-correct: #eef1fa;
+  --char-untyped: #6d8986;
+  --char-correct: #ebf4f3;
   --char-incorrect: #f87171;
-  --char-incorrect-bg: rgba(248, 113, 113, 0.16);
+  --char-incorrect-bg: rgba(248, 113, 113, 0.18);
   --char-corrected: #fbbf24;
-  --caret-color: #aab8ff;
+  --caret-color: #99e4d7;
 
   /* Elevation */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
-  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.48);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
 /* Reduced motion preference: disable decorative motion while keeping state changes clear */
