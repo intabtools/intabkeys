@@ -1,3 +1,4 @@
+import { shouldRestoreFocusOnSpace } from './focus.ts';
 import type { MonotonicClock, TypingSessionEngine } from '../../core/index.ts';
 
 export const browserClock: MonotonicClock = {
@@ -35,9 +36,15 @@ export function createBrowserInputAdapter(
   const consumeTab = Boolean(options.consumeTab);
   let element: HTMLTextAreaElement | null = null;
   let composing = false;
-  let compositionSessionId: number | null = null;
   let expectedSessionId = getEngine().currentSessionId;
   let suppressNextInput = false;
+
+  function restoreFocus(event: KeyboardEvent): void {
+    if (!composing && element && shouldRestoreFocusOnSpace(event)) {
+      event.preventDefault();
+      element.focus({ preventScroll: true });
+    }
+  }
 
   function isCurrentSession(): boolean {
     return getEngine().currentSessionId === expectedSessionId;
@@ -156,29 +163,23 @@ export function createBrowserInputAdapter(
 
   function handleCompositionStart(): void {
     composing = true;
-    compositionSessionId = expectedSessionId;
   }
 
   function handleCompositionEnd(event: CompositionEvent): void {
-    const startedInSession = compositionSessionId;
+    const current = composing && isCurrentSession();
     composing = false;
-    compositionSessionId = null;
+
     clearBuffer();
-    // Ignore stale composition completion events that started before a restart/config switch.
-    if (startedInSession !== null && startedInSession !== expectedSessionId) {
-      markInputHandled();
-      return;
-    }
-    const committed = event.data || (element?.value ?? '');
     markInputHandled();
-    dispatchText(committed);
+    if (current) dispatchText(event.data);
   }
 
-  function handleInput(): void {
+  function handleInput(event: Event): void {
     if (composing) {
       return;
     }
-    if (suppressNextInput) {
+    const type = (event as InputEvent).inputType;
+    if (suppressNextInput || (type && type !== 'insertText')) {
       suppressNextInput = false;
       clearBuffer();
       return;
@@ -213,12 +214,9 @@ export function createBrowserInputAdapter(
       return composing;
     },
     setSessionId(sessionId: number) {
+      // A replacement engine can reuse the same ID. Discard any outstanding composition.
       expectedSessionId = sessionId;
-      // Preserve compositionSessionId while a composition is active so its delayed
-      // compositionend can be identified as stale and discarded cleanly.
-      if (!composing) {
-        compositionSessionId = null;
-      }
+      composing = false;
       suppressNextInput = false;
       clearBuffer();
     },
@@ -226,6 +224,7 @@ export function createBrowserInputAdapter(
     attach(el: HTMLTextAreaElement) {
       element = el;
       clearBuffer();
+      window.addEventListener('keydown', restoreFocus);
       el.addEventListener('keydown', handleKeyDown);
       el.addEventListener('beforeinput', handleBeforeInput);
       el.addEventListener('compositionstart', handleCompositionStart);
@@ -237,6 +236,7 @@ export function createBrowserInputAdapter(
       el.addEventListener('blur', handleBlur);
 
       return () => {
+        window.removeEventListener('keydown', restoreFocus);
         el.removeEventListener('keydown', handleKeyDown);
         el.removeEventListener('beforeinput', handleBeforeInput);
         el.removeEventListener('compositionstart', handleCompositionStart);

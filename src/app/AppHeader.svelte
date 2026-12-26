@@ -31,6 +31,7 @@
 <header class="app-header">
   <div class="header-inner">
     <a
+      draggable="false"
       href="/"
       class="brand-link"
       aria-label="InTab Keys home"

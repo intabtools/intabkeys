@@ -444,7 +444,14 @@
     {/if}
 
     {#if showPauseBtn}
-      <button type="button" class="stage-btn" onclick={onTogglePause}>
+      <button
+        type="button"
+        class="stage-btn"
+        onclick={() => {
+          if (isPaused) focusInput();
+          onTogglePause();
+        }}
+      >
         {#if isPaused}
           <DuotoneIcon name="play" size={16} />
           <span>Resume</span>

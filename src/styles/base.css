@@ -25,6 +25,43 @@ html {
   transition-duration: 0s !important;
 }
 
+/* Selective user-select prevention for chrome/controls/branding/live stats only */
+header,
+footer,
+nav,
+button,
+[role='toolbar'],
+[role='radiogroup'],
+.brand-link,
+.live-stats,
+.stage-stats,
+.code-header,
+.tb-group-label,
+.status-cue,
+.btn-kbd {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Prevent accidental dragging of decorative icons and brand marks */
+svg,
+.brand-mark,
+.duotone-icon {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Explicitly preserve text selection inside info pages, inputs, custom content, and results */
+.info-page,
+.results,
+input,
+textarea,
+select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 #app {
   min-height: 100%;
   display: flex;

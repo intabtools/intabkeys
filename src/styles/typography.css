@@ -1,4 +1,4 @@
-/* Base typography rules. Uses local system stacks in Phase 1. */
+/* Base typography rules using local system font stacks. */
 
 body {
   font-family: var(--font-sans);

@@ -14,6 +14,7 @@
   aria-hidden="true"
   class={['brand-mark', className]}
   preserveAspectRatio="xMidYMid meet"
+  focusable="false"
 >
   <rect width="1024" height="1024" rx="230" fill="#087F75" />
   <rect x="148" y="256" width="728" height="512" rx="112" fill="#FFFFFF" />
