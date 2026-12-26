@@ -124,6 +124,7 @@ test.describe('Phase 3 text practice', () => {
     const input = page.getByRole('textbox', { name: 'Typing input area' });
     await input.focus();
     await page.keyboard.type('calm typing');
+    await expect(page.locator('.zen-text')).toHaveText('calm typing');
 
     await page.getByRole('button', { name: 'Pause' }).click();
     await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();

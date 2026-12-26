@@ -88,6 +88,7 @@ export interface InputResult {
 }
 
 export interface SessionSnapshot {
+  readonly config: import('../validation/config.ts').PracticeConfig;
   readonly sessionId: number;
   readonly status: SessionStatus;
   readonly completionReason: CompletionReason;

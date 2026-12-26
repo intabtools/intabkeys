@@ -93,6 +93,23 @@ export function parseTargetText(rawText: string): ParsedTarget {
   return { graphemes, lineStarts, wordBoundaries };
 }
 
+/**
+ * Returns only the leading spaces and literal tabs of the line starting at `startIndex`.
+ * Never returns newlines, symbols, or code characters.
+ */
+export function getLeadingIndentAt(target: ParsedTarget, startIndex: number): string {
+  let out = '';
+  for (let i = startIndex; i < target.graphemes.length; i += 1) {
+    const ch = target.graphemes[i]?.value;
+    if (ch === ' ' || ch === '\t') {
+      out += ch;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+
 /** Resolves a caret index into line/column using precomputed line starts (O(1) at index, O(log L) general). */
 export function getCaretPosition(target: ParsedTarget, caretIndex: number): CaretPosition {
   const clamped = Math.max(0, Math.min(caretIndex, target.graphemes.length));

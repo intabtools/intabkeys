@@ -1,5 +1,6 @@
 export {
   getCaretPosition,
+  getLeadingIndentAt,
   graphemesEqual,
   isSymbolGrapheme,
   isWhitespaceGrapheme,

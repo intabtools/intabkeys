@@ -2,6 +2,7 @@ import { MAX_CONSISTENCY_BUCKETS, computeScoringMetrics } from '../scoring/metri
 import { SessionTimer, type MonotonicClock } from '../timing/clock.ts';
 import {
   getCaretPosition,
+  getLeadingIndentAt,
   graphemesEqual,
   isSymbolGrapheme,
   parseTargetText,
@@ -72,6 +73,7 @@ export class TypingSessionEngine {
 
   private cells: InternalCell[] = [];
   private extrasBySlot: Map<number, string[]> = new Map();
+  private readonly assistedZenIndices = new Set<number>();
   private freeBuffer: string[] = [];
   private freeLine = 0;
   private freeCol = 0;
@@ -99,7 +101,10 @@ export class TypingSessionEngine {
       throw new Error(`Invalid practice configuration: ${details}`);
     }
 
-    this.config = validation.value;
+    this.config = Object.freeze({
+      ...validation.value,
+      behavior: Object.freeze(validation.value.behavior),
+    });
     this.personalBestKey = getPersonalBestKey(this.config);
     this.timeLimitMs = getTimeLimitMs(this.config);
     this.autoPauseMs = getAutoPauseThresholdMs(this.config);
@@ -136,6 +141,7 @@ export class TypingSessionEngine {
     }));
     this.extrasBySlot.clear();
     this.freeBuffer = [];
+    this.assistedZenIndices.clear();
     this.freeLine = 0;
     this.freeCol = 0;
 
@@ -171,7 +177,10 @@ export class TypingSessionEngine {
   }
 
   /** Returns cloned, frozen character cells for an optional slice [start, end). */
-  getCells(start = 0, end = this.cells.length): readonly CharacterState[] {
+  getCells(
+    start = 0,
+    end = this.freeZen ? this.freeBuffer.length : this.cells.length
+  ): readonly CharacterState[] {
     if (this.freeZen) {
       const safeStart = Math.max(0, start);
       const safeEnd = Math.min(this.freeBuffer.length, end);
@@ -185,7 +194,7 @@ export class TypingSessionEngine {
             typed: ch,
             status: 'correct',
             wasCorrected: false,
-            isAssisted: false,
+            isAssisted: this.assistedZenIndices.has(i),
             extras: Object.freeze([]),
           })
         );
@@ -290,7 +299,7 @@ export class TypingSessionEngine {
     if (this.isTerminal()) {
       return this.rejected('session-finished');
     }
-    this.prepareForTypingInput();
+    this.prepareForTypingInput(rawText.length > 0);
     if (this.status === 'paused') {
       return this.rejected('session-paused');
     }
@@ -350,7 +359,7 @@ export class TypingSessionEngine {
     if (this.isTerminal()) {
       return this.rejected('session-finished');
     }
-    this.prepareForTypingInput();
+    this.prepareForTypingInput(this.config.behavior.tabBehavior !== 'ignore');
     if (this.status === 'paused') {
       return this.rejected('session-paused');
     }
@@ -455,7 +464,14 @@ export class TypingSessionEngine {
     if (this.isTerminal()) {
       return this.rejected('session-finished');
     }
-    this.prepareForTypingInput();
+    const currentExtras = this.extrasBySlot.get(this.caretIndex);
+    const last = this.freeZen
+      ? this.freeBuffer[this.caretIndex - 1]
+      : this.target.graphemes[this.caretIndex - 1]?.value;
+    const mode = this.config.behavior.backspaceMode;
+    const atBoundary = mode === 'current-word' && (last === ' ' || last === '\n');
+    const canDelete = !!currentExtras?.length || (this.caretIndex > 0 && !atBoundary);
+    this.prepareForTypingInput(mode !== 'disabled' && canDelete);
     if (this.status === 'paused') {
       return this.rejected('session-paused');
     }
@@ -463,27 +479,15 @@ export class TypingSessionEngine {
       this.finalize('completed', 'time-limit');
       return this.rejected('time-limit-reached');
     }
-    if (this.config.behavior.backspaceMode === 'disabled') {
-      return this.rejected('backspace-disabled');
-    }
-    if (this.status === 'active') {
-      this.lastInputAtMs = this.clock.now();
-    }
+    if (mode === 'disabled') return this.rejected('backspace-disabled');
+    if (!canDelete) return this.rejected(atBoundary ? 'word-boundary' : 'at-start');
+    if (this.status === 'active') this.lastInputAtMs = this.clock.now();
 
     if (this.freeZen) {
-      if (this.freeBuffer.length === 0) {
-        return this.rejected('at-start');
-      }
-      const last = this.freeBuffer[this.freeBuffer.length - 1] as string;
-      if (
-        this.config.behavior.backspaceMode === 'current-word' &&
-        (last === ' ' || last === '\n')
-      ) {
-        return this.rejected('word-boundary');
-      }
       this.freeBuffer.pop();
       this.caretIndex -= 1;
-      this.correctChars -= 1;
+      if (this.assistedZenIndices.delete(this.caretIndex)) this.assistedChars -= 1;
+      else this.correctChars -= 1;
       if (last === '\n') {
         this.freeLine = Math.max(0, this.freeLine - 1);
         let col = 0;
@@ -497,8 +501,7 @@ export class TypingSessionEngine {
       return { accepted: true, processedCount: 1, snapshot: this.getSnapshot() };
     }
 
-    // 1. Delete extra characters sitting at the current word/line boundary first.
-    const currentExtras = this.extrasBySlot.get(this.caretIndex);
+    // Delete extras at the caret before touching target cells.
     if (currentExtras && currentExtras.length > 0) {
       currentExtras.pop();
       if (currentExtras.length === 0) {
@@ -507,18 +510,6 @@ export class TypingSessionEngine {
       this.extraChars -= 1;
       this.correctedErrors += 1;
       return { accepted: true, processedCount: 1, snapshot: this.getSnapshot() };
-    }
-
-    if (this.caretIndex === 0) {
-      return this.rejected('at-start');
-    }
-
-    const prevTarget = this.target.graphemes[this.caretIndex - 1] as TargetGrapheme;
-    if (
-      this.config.behavior.backspaceMode === 'current-word' &&
-      (prevTarget.value === ' ' || prevTarget.value === '\n')
-    ) {
-      return this.rejected('word-boundary');
     }
 
     this.caretIndex -= 1;
@@ -568,6 +559,7 @@ export class TypingSessionEngine {
     this.applyFreeZenGrapheme(first);
     for (let i = 1; i < parts.length; i += 1) {
       const ch = parts[i] as string;
+      this.assistedZenIndices.add(this.caretIndex);
       this.freeBuffer.push(ch);
       this.caretIndex += 1;
       this.assistedChars += 1;
@@ -630,6 +622,17 @@ export class TypingSessionEngine {
     }
 
     this.caretIndex += 1;
+
+    if (
+      isMatch &&
+      expected.isNewline &&
+      this.config.mode === 'code' &&
+      this.config.behavior.autoIndent
+    ) {
+      const indent = getLeadingIndentAt(this.target, this.caretIndex);
+      for (let i = 0; i < indent.length; i += 1) this.applyAssistedGrapheme();
+    }
+
     return 'ok';
   }
 
@@ -697,11 +700,11 @@ export class TypingSessionEngine {
     }
   }
 
-  private prepareForTypingInput(): void {
+  private prepareForTypingInput(canResume: boolean): void {
     if (this.status === 'active') {
       this.maybeAutoPause();
     }
-    if (this.status === 'paused' && this.pauseReason === 'inactivity') {
+    if (canResume && this.status === 'paused' && this.pauseReason === 'inactivity') {
       this.timer.resume();
       this.status = 'active';
       this.pauseReason = null;
@@ -788,6 +791,7 @@ export class TypingSessionEngine {
       wasAutoPaused: this.wasAutoPaused,
       wasManuallyPaused: this.wasManuallyPaused,
       pausedDurationMs: this.timer.pausedDurationMs,
+      config: this.config,
       personalBestKey: this.personalBestKey,
       personalBestEligible: isPersonalBestEligible(this.config, {
         status: this.status,

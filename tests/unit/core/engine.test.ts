@@ -354,18 +354,18 @@ describe('TypingSessionEngine input correctness and scoring', () => {
     expect(Number.isFinite(afterHour.metrics.wpm)).toBe(true);
   });
 
-  it('handles multiline code, Tab expansion, and auto-indent without inflating manual speed', () => {
+  it('handles multiline code, Tab expansion, and explicit assistance without inflating manual speed', () => {
     const fake = createFakeClock(0);
     const engine = new TypingSessionEngine({
       config: codeConfig({
-        behavior: { ...DEFAULT_CODE_BEHAVIOR, tabBehavior: 'spaces-2', autoIndent: true },
+        behavior: { ...DEFAULT_CODE_BEHAVIOR, tabBehavior: 'spaces-2', autoIndent: false },
       }),
       targetText: 'if (x) {\r\n  y();\r\n  z();\r\n}',
       clock: fake.clock,
     });
 
     engine.processText('if (x) {\n');
-    // Auto-indent inserts two leading spaces without counting as manual chars
+    // Explicit assistance inserts two leading spaces without counting as manual chars
     expect(engine.insertAssisted('  ').accepted).toBe(true);
     expect(engine.getSnapshot().metrics.counters.assistedChars).toBe(2);
     expect(engine.getSnapshot().metrics.counters.correctChars).toBe(9);
@@ -384,6 +384,33 @@ describe('TypingSessionEngine input correctness and scoring', () => {
     expect(snap.metrics.counters.correctChars).toBe(snap.targetLength - 3);
   });
 
+  it.each([true, false])(
+    'handles nested indentation, dedentation and blank lines with autoIndent=%s',
+    (autoIndent) => {
+      const fake = createFakeClock();
+      const engine = new TypingSessionEngine({
+        config: codeConfig({ behavior: { ...DEFAULT_CODE_BEHAVIOR, autoIndent } }),
+        targetText: 'a\r\n  b\n\t\tc\n\n d\ne',
+        clock: fake.clock,
+      });
+      engine.processText('a\n');
+      expect(engine.getSnapshot().caret.index).toBe(autoIndent ? 4 : 2);
+      expect(engine.getCells()[2]?.isAssisted).toBe(autoIndent);
+      engine.processText(autoIndent ? 'b\nc\n' : '  b\n\t\tc\n');
+      expect(engine.getSnapshot().caret.index).toBe(10);
+      fake.advance(6000);
+      const snap = engine.processText(autoIndent ? '\nd\ne' : '\n d\ne').snapshot;
+      expect(snap.status).toBe('completed');
+      expect(snap.personalBestKey).toContain(autoIndent ? 'ai=1' : 'ai=0');
+      expect(snap.metrics.counters.assistedChars).toBe(autoIndent ? 5 : 0);
+      expect(snap.metrics.counters.totalManualAttempts).toBe(autoIndent ? 10 : 15);
+      expect(snap.metrics.accuracy).toBe(100);
+      expect(snap.metrics.wpm).toBeCloseTo(autoIndent ? 20 : 30);
+      expect(snap.metrics.rawWpm).toBeCloseTo(snap.metrics.wpm);
+      expect(snap.metrics.cpm).toBeCloseTo(snap.metrics.wpm * 5);
+    }
+  );
+
   it('rejects mismatched assisted input without mutating state', () => {
     const fake = createFakeClock(0);
     const engine = new TypingSessionEngine({
@@ -397,6 +424,71 @@ describe('TypingSessionEngine input correctness and scoring', () => {
     expect(bad.reason).toBe('assist-mismatch');
     expect(bad.snapshot.caret.index).toBe(0);
     expect(bad.snapshot.status).toBe('idle');
+  });
+
+  it('removes assisted Zen spaces before decrementing manual characters', () => {
+    const engine = new TypingSessionEngine({
+      config: codeConfig({
+        format: 'zen',
+        behavior: { ...DEFAULT_CODE_BEHAVIOR, tabBehavior: 'spaces-4' },
+      }),
+      targetText: '',
+      clock: createFakeClock().clock,
+    });
+    engine.processTab();
+    expect(engine.getCells().map((cell) => cell.isAssisted)).toEqual([false, true, true, true]);
+    for (const assistedChars of [2, 1, 0]) {
+      expect(engine.processBackspace().snapshot.metrics.counters).toMatchObject({
+        correctChars: 1,
+        assistedChars,
+      });
+    }
+    expect(engine.processBackspace().snapshot.metrics.counters.correctChars).toBe(0);
+    engine.restart();
+    engine.processText('test');
+    expect(engine.getCells().some((cell) => cell.isAssisted)).toBe(false);
+  });
+
+  it('keeps inactivity pause on empty input, disabled Backspace and ignored Tab', () => {
+    const fake = createFakeClock();
+    const engine = new TypingSessionEngine({
+      config: textConfig({
+        behavior: {
+          ...DEFAULT_TEXT_BEHAVIOR,
+          autoPauseEnabled: true,
+          backspaceMode: 'disabled',
+          tabBehavior: 'ignore',
+        },
+      }),
+      targetText: 'ab',
+      clock: fake.clock,
+    });
+    engine.processText('a');
+    fake.advance(12000);
+    expect(engine.tick().status).toBe('paused');
+    expect(engine.processText('').snapshot.status).toBe('paused');
+    expect(engine.processBackspace().snapshot.status).toBe('paused');
+    expect(engine.processTab().snapshot.status).toBe('paused');
+    expect(engine.processText('b').snapshot.status).toBe('completed');
+  });
+
+  it('keeps inactivity pause when current-word Backspace cannot cross a boundary', () => {
+    const fake = createFakeClock();
+    const engine = new TypingSessionEngine({
+      config: textConfig({
+        behavior: {
+          ...DEFAULT_TEXT_BEHAVIOR,
+          autoPauseEnabled: true,
+          backspaceMode: 'current-word',
+        },
+      }),
+      targetText: 'a b',
+      clock: fake.clock,
+    });
+    engine.processText('a ');
+    fake.advance(12000);
+    expect(engine.processBackspace().snapshot.pauseReason).toBe('inactivity');
+    expect(engine.processText('b').snapshot.status).toBe('completed');
   });
 
   it('supports open-ended Zen practice and manual completion', () => {
